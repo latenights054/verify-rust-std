@@ -2784,12 +2784,12 @@ lem Searcher_observation_init_runtime<'a, S>(k: lifetime_t, t: thread_id_t, p: *
         [_]frac_borrow(k, ref_initialized_(p));
 {
     {
-        produce_type_interp::<S>();
         pred Pre() = type_interp::<S>() &*& ref_init_perm(p, x) &*& [q]lifetime_token(k) &*& [_](<S>.share(k, t, x)) &*&
             [_]ch22_pattern::pattern::Searcher_observation::<'a, S>(k, t, x, h, hb);
         pred Post() = type_interp::<S>() &*& [q]lifetime_token(k) &*& [_](<S>.share(k, t, p)) &*&
             [_]ch22_pattern::pattern::Searcher_observation::<'a, S>(k, t, p, h, hb) &*&
             [_]frac_borrow(k, ref_initialized_(p));
+        produce_type_interp::<S>();
         close Pre();
         produce_lem_ptr_chunk atomic_block(Pre, Post)() {
             open Pre();

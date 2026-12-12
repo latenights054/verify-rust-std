@@ -5,7 +5,7 @@
     "pattern_spec": "payload/generic_direct/pattern.rsspec",
     "pattern_spec_sha256": "d32679f87c752b4804ba11ba80e000d8f0b5a839bd90bb0f7de63f4ef2857bd7",
     "main_verified_source": "payload/generic_direct/main/verified/str/iter.rs",
-    "main_verified_source_sha256": "fd9a88c785f955dbe97123c8ba0fae818f5ac3b7ef20badc16b8ab62528d29fc",
+    "main_verified_source_sha256": "ecde6c78d13e894b90d66a13fede9511d942af963f265d4fe5a2772ddf40bdbf",
     "challenge_assumption_basis": "Challenge 22 assumption 2 permits assuming safety and functional correctness of library/core/src/str/pattern.rs."
   },
   "opaque_module_predicates": [
