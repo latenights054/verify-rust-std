@@ -1,6 +1,6 @@
 # Challenge 22 primary submission claim
 
-**Experimental branch warning:** the bullets below describe the green base commit `47a9651e`, not this modified L6 variant. No fresh verifier or CI replay of the variant is claimed.
+**Experimental branch warning:** the bullets below describe the green base commit `47a9651e`, not this partial L6 variant. Its nonghost remainder initializer uses native sharing plus semantic rebind, while the ghost initializer retains the original full L6 import. No fresh verifier or CI replay of this partial variant is claimed.
 
 ## What this patch claims
 

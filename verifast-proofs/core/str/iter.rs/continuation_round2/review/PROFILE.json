@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "name": "CH22_L6_NATIVE_SPLIT_SOURCE_EXPERIMENT",
+  "name": "CH22_L6_PARTIAL_NATIVE_INIT_SOURCE_EXPERIMENT",
   "files": {
-    "../PROFILE.json": "6a94d4f0d3c232206b621879c18b444ab829ec840f2721046a1d7cea932e0a78",
+    "../PROFILE.json": "cb8d29571f7134639f720a9754114b8dc63271e1b4a554d864833a133bac1832",
     "../verify_round2.py": "b53472cc99c712fe33a25fad3371f93cfae7350213e496a9a536c949f9dbc883",
-    "../payload/PINS.json": "8444843ec171fb7692d7225d3efb909fad6e866a4759deb80ce4d736a72d5667",
+    "../payload/PINS.json": "fbf98b416ce31c21c70b2f353d83d47a3754818312a263ac292de338689adbf4",
     "../payload/reproduce.py": "f597851c4b4848f33e3ea5f8a52eeac3660793ee7f2eccdc552d50629fbfe063",
-    "../payload/generic_direct/pattern.rsspec": "a6673d1af25aea128a9ccce44d5951668a254903d397046b742193cd19aff8ce",
-    "../payload/generic_direct/main/verified/str/iter.rs": "97fd2b96d6097265794ba7949864464d03eea753dbd4e2afc2df3adad2f2a4a2",
+    "../payload/generic_direct/pattern.rsspec": "d32679f87c752b4804ba11ba80e000d8f0b5a839bd90bb0f7de63f4ef2857bd7",
+    "../payload/generic_direct/main/verified/str/iter.rs": "fd9a88c785f955dbe97123c8ba0fae818f5ac3b7ef20badc16b8ab62528d29fc",
     "../payload/generic_direct/main/verified/str/validations.rs": "a4d42109bbcc4bc04546f2475031ed42e0302ab425c1326a297d3b56ec2197c4",
     "../../continuation/PROFILE.json": "b008f57e2bd7ade04a44b32da2af497420cabe19918c7339bea071e889b3303f",
     "../../continuation/verify.py": "0d95a00e7d4c01ef82bd3398dda545a244e6e0f008a8c04b7a40201c2aa122d6",
     "../../../../../../.github/workflows/verifast-challenge-22-continuation-round2.yml": "f011d34dc1119dfa7b68e531daff5d67c70319cad8dcf7f3f737ba58873fea2c",
-    "ASSUMPTION_LEDGER.json": "ff758f4c3b6a422cb14a6a84d93a404c3dfd00c50e4f6741c7fcd625ed36db0f",
+    "ASSUMPTION_LEDGER.json": "d15ea4fc1c01a25aebb88d216ab121ef96729186da02c9699f3860517e4e7913",
     "TARGET_COVERAGE.csv": "19b429c1e83bd257bb4e4b1fd3a6346024747541e7b4c2bb7a03716f38f3833b"
   },
   "expected_lifecycle_calls": {
@@ -21,7 +21,7 @@
     "Searcher_share_refinement": 3,
     "Searcher_shared_mono": 1,
     "Searcher_shared_sync": 1,
-    "Searcher_observation_rebind": 2
+    "Searcher_shared_init_ref": 1
   },
   "expected_lifecycle_lines": {
     "Searcher_state_cancel": [
@@ -42,8 +42,8 @@
     ],
     "Searcher_share_refinement": [
       5515,
-      5694,
-      5809
+      5691,
+      5806
     ],
     "Searcher_shared_mono": [
       5482
@@ -51,9 +51,8 @@
     "Searcher_shared_sync": [
       5499
     ],
-    "Searcher_observation_rebind": [
-      2799,
-      5585
+    "Searcher_shared_init_ref": [
+      5582
     ]
   },
   "expected_double_ended_calls": 6,
@@ -126,15 +125,16 @@
   },
   "expected_profile_flags": {
     "seven_imported_Pattern_laws_remain": true,
-    "native_fieldwise_profile_included": false
+    "native_fieldwise_profile_included": false,
+    "partial_native_l6_remainder_only": true
   },
   "self_files": {
-    "review_gate.py": "7a600c8897fc8bd1698773a712b5ff9942a531518e9887a01a47eb9a0d8b6a0d",
-    "review_controls.py": "613f98ee57dd0aae466d4fbfc5ce829cd9b0511df53aca3248e1fb543be9cc30",
-    "ASSUMPTION_LEDGER.md": "1c957b02da31c3389bac6d7f1027c1ed5208db5088db06de48d200d99f2af027",
-    "PRIMARY_CLAIM.md": "8b82b4f289f15b933080ebec7c891acf0dfeb6367acf9d8bfac0f044b09fb87a",
+    "review_gate.py": "16ea19be69810e5732361ac515e061ca0a1485ff08359b67da378f6611c5fe2d",
+    "review_controls.py": "77bf3ca2981b50e871516eef3f57d131152ba861693109e18fb730fefafdc206",
+    "ASSUMPTION_LEDGER.md": "0abd2e70b704b3e929cd461fb92395121bb7d139e613f1de18228c1414d18208",
+    "PRIMARY_CLAIM.md": "e80d030668776ea1e3e7930bedd24680ee94cdf65069989701bc379fd09c3816",
     "SUBMISSION_CHECKLIST.md": "a622e69fb0758f4e5ca8b958bdd7c60857c0a776de37a42e5df309f5a017b04f",
-    "DRAFT_PULL_REQUEST.md": "5b0091dbafdfc8c65ffb32ba660e1cd585922ec0d7d639d50954808c5c947fc2"
+    "DRAFT_PULL_REQUEST.md": "40d5cf6ba90e5b4970d7b982dc7891be7d1999e59b540e9eb7cfc718554b2724"
   },
   "required_pattern_contract_fragments": [
     "fn into_searcher<'a>(self: Self, haystack: &'a str)",

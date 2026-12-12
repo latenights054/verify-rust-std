@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "status": "EXPERIMENTAL_L6_SOURCE_BOUND_ONLY",
+  "status": "EXPERIMENTAL_L6_PARTIAL_SOURCE_ONLY",
   "source": {
     "pattern_spec": "payload/generic_direct/pattern.rsspec",
-    "pattern_spec_sha256": "a6673d1af25aea128a9ccce44d5951668a254903d397046b742193cd19aff8ce",
+    "pattern_spec_sha256": "d32679f87c752b4804ba11ba80e000d8f0b5a839bd90bb0f7de63f4ef2857bd7",
     "main_verified_source": "payload/generic_direct/main/verified/str/iter.rs",
-    "main_verified_source_sha256": "97fd2b96d6097265794ba7949864464d03eea753dbd4e2afc2df3adad2f2a4a2",
+    "main_verified_source_sha256": "fd9a88c785f955dbe97123c8ba0fae818f5ac3b7ef20badc16b8ab62528d29fc",
     "challenge_assumption_basis": "Challenge 22 assumption 2 permits assuming safety and functional correctness of library/core/src/str/pattern.rs."
   },
   "opaque_module_predicates": [
@@ -26,17 +26,17 @@
     },
     {
       "symbol": "Searcher_access",
-      "line": 58,
+      "line": 66,
       "role": "Dispatches shared versus exclusive access."
     },
     {
       "symbol": "Searcher_ref",
-      "line": 64,
+      "line": 72,
       "role": "Exclusive reference view allowing interior mutation."
     },
     {
       "symbol": "Searcher_ref_end_token",
-      "line": 65,
+      "line": 73,
       "role": "Restoration token for exclusive reference access."
     }
   ],
@@ -79,8 +79,8 @@
       "declaration_line": 32,
       "primary_call_lines": [
         5515,
-        5694,
-        5809
+        5691,
+        5806
       ],
       "primary_call_count": 3,
       "meaning": "Turn a full borrow of the refined slot into native sharing plus an observation.",
@@ -110,21 +110,20 @@
     },
     {
       "id": "L6",
-      "symbol": "Searcher_observation_rebind",
-      "declaration_line": 49,
+      "symbol": "Searcher_shared_init_ref",
+      "declaration_line": 48,
       "primary_call_lines": [
-        2799,
-        5585
+        5582
       ],
-      "primary_call_count": 2,
-      "meaning": "Transport only the semantic observation between same-origin live aliases after native initialized-reference sharing is established.",
-      "basis": "Imported Pattern-module semantic observation relation; physical share and initialized-reference borrow now come from native init_ref_share_m. This is an unverified experiment."
+      "primary_call_count": 1,
+      "meaning": "Original full sharing-and-observation transport retained only at the ghost SplitInternal share-initialization hook.",
+      "basis": "Imported Pattern-module full initialization law; the ghost hook has no lawful type_interp<S> resource for native init_ref_share_m. This is an unverified partial experiment."
     }
   ],
   "seventh_imported_semantic_law": {
     "id": "L7",
     "symbol": "require_double_ended_contract",
-    "declaration_line": 161,
+    "declaration_line": 169,
     "primary_call_lines": [
       1990,
       2067,
@@ -140,7 +139,7 @@
   "other_imported_pattern_contracts": [
     {
       "symbol": "init_ref_Searcher",
-      "declaration_line": 68,
+      "declaration_line": 76,
       "primary_call_lines": [
         3097,
         3159,
@@ -157,7 +156,7 @@
     },
     {
       "symbol": "end_ref_Searcher",
-      "declaration_line": 74,
+      "declaration_line": 82,
       "primary_call_lines": [
         2929,
         2970,
@@ -183,23 +182,33 @@
     },
     {
       "symbol": "Pattern::into_searcher",
-      "declaration_line": 93,
+      "declaration_line": 101,
       "category": "constructor contract"
     },
     {
       "symbol": "Searcher::haystack",
-      "declaration_line": 105,
+      "declaration_line": 113,
       "category": "getter contract"
     },
     {
       "symbol": "Searcher::next_match",
-      "declaration_line": 114,
+      "declaration_line": 122,
       "category": "forward directional-match contract"
     },
     {
       "symbol": "ReverseSearcher::next_match_back",
-      "declaration_line": 136,
+      "declaration_line": 144,
       "category": "reverse directional-match contract"
+    },
+    {
+      "symbol": "Searcher_observation_rebind",
+      "declaration_line": 57,
+      "primary_call_lines": [
+        2798
+      ],
+      "primary_call_count": 1,
+      "category": "semantic observation rebind after native reference initialization",
+      "basis": "Imported Pattern-module relation at the nonghost remainder initializer only; native init_ref_share_m proves the physical share and initialized-reference borrow."
     }
   ],
   "explicit_assume_correct_bodies": [
@@ -235,7 +244,8 @@
     "reason": "The callback supplement is research evidence only and is not invoked by the repository R1/R2 workflow."
   },
   "not_claimed": [
-    "A fresh verifier result for this experimental L6 split.",
+    "A fresh verifier result for this experimental partial L6 split.",
+    "Elimination of the original full L6 import at the ghost SplitInternal hook.",
     "A body proof of every Pattern/Searcher implementation.",
     "Soundness of VeriFast, rustc, Kani, CBMC, or the custom projection frontend.",
     "Remote GitHub Actions completion for this experimental variant.",

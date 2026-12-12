@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic source audit for the unverified Challenge 22 L6 split experiment."""
+"""Deterministic source audit for the unverified Challenge 22 partial L6 experiment."""
 from __future__ import annotations
 
 import argparse
@@ -65,7 +65,7 @@ def main() -> dict:
     ledger_path = HERE / "ASSUMPTION_LEDGER.json"
     profile = json.loads(profile_path.read_text())
     ledger = json.loads(ledger_path.read_text())
-    need(ledger["status"] == "EXPERIMENTAL_L6_SOURCE_BOUND_ONLY", "Experimental ledger status differs")
+    need(ledger["status"] == "EXPERIMENTAL_L6_PARTIAL_SOURCE_ONLY", "Experimental ledger status differs")
 
     for relative, expected in profile.get("self_files", {}).items():
         need(sha(HERE / relative) == expected, f"Changed review file: {relative}")
@@ -126,6 +126,12 @@ def main() -> dict:
         need(hits == entry["primary_call_lines"], f"Call footprint changed for {symbol}")
         need(len(hits) == entry["primary_call_count"] == profile["expected_exclusive_reference_calls"][symbol],
              f"Call count changed for {symbol}")
+    rebind = other["Searcher_observation_rebind"]
+    need(declaration_line(spec_lines, rebind["symbol"]) == rebind["declaration_line"],
+         "Semantic rebind declaration changed")
+    rebind_hits = line_hits(main_src, rebind["symbol"])
+    need(rebind_hits == rebind["primary_call_lines"] and len(rebind_hits) == rebind["primary_call_count"] == 1,
+         "Semantic rebind call footprint changed")
     for signature in profile["required_pattern_contract_fragments"]:
         need(signature in spec_text, f"Required Pattern contract fragment missing: {signature}")
 
@@ -182,14 +188,15 @@ def main() -> dict:
          "Client statement checksum changed")
 
     receipt = {
-        "status": "PASS_EXPERIMENTAL_L6_SOURCE_GATE",
-        "repository_tree_scope": "R1+R2 L6 split source experiment; proof not replayed",
+        "status": "PASS_EXPERIMENTAL_L6_PARTIAL_SOURCE_GATE",
+        "repository_tree_scope": "R1+R2 partial L6 source experiment; proof not replayed",
         "review_profile_sha256": sha(profile_path),
         "assumption_ledger_sha256": sha(ledger_path),
         "pattern_spec_sha256": sha(spec),
         "main_source_sha256": sha(main_src),
         "primary_files_scanned": len(set(scanned)),
         "six_lifecycle_laws": lifecycle,
+        "additional_semantic_rebind_calls": rebind_hits,
         "double_ended_law": de,
         "other_pattern_contract_categories": sorted({entry["category"] for entry in other.values()}),
         "explicit_assume_correct_bodies": 4,
@@ -214,5 +221,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print(f"FAIL_EXPERIMENTAL_L6_SOURCE_GATE: {exc}", file=sys.stderr)
+        print(f"FAIL_EXPERIMENTAL_L6_PARTIAL_SOURCE_GATE: {exc}", file=sys.stderr)
         raise

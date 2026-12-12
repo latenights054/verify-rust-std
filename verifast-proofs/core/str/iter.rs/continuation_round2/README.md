@@ -1,6 +1,6 @@
 # Challenge 22: round 2 generic reference-observation repair
 
-**Isolated L6 split experiment:** this copy narrows the imported alias law but has not been freshly verified. Historical counts below are from the green base, not from this modified proof source.
+**Isolated partial L6 experiment:** the nonghost remainder initializer uses native share initialization plus an imported semantic rebind; the ghost `init_ref_SplitInternal` still uses the original full imported L6. This has not been freshly verified. Historical counts below are from the green base, not this modified proof source.
 
 This is a separate repository integration for the repaired generic profile. It preserves the historical `../continuation` profile and workflow unchanged.
 

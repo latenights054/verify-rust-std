@@ -1,6 +1,6 @@
 # Challenge 22 primary assumption ledger
 
-This ledger is generated from the isolated **unverified L6 split experiment**, not the green primary CI commit. It separates the source-bound assumption footprint from any future proof result.
+This ledger is generated from the isolated **unverified partial L6 experiment**, not the green primary CI commit. It separates the source-bound assumption footprint from any future proof result.
 
 ## Seven named imported laws
 
@@ -11,14 +11,14 @@ This ledger is generated from the isolated **unverified L6 split experiment**, n
 | L3 | `Searcher_share_refinement` | 32 | 3 | Turn a full borrow of the refined slot into native sharing plus an observation. |
 | L4 | `Searcher_shared_mono` | 36 | 1 | Restrict a shared observation to a shorter included lifetime. |
 | L5 | `Searcher_shared_sync` | 40 | 1 | Move a shared observation between threads only under the native Sync fact. |
-| L6 | `Searcher_observation_rebind` | 49 | 2 | Transport only the semantic observation after native initialization establishes sharing and the initialized-reference borrow. |
-| L7 | `require_double_ended_contract` | 161 | 6 | For a live assumed-correct searcher whose type carries DoubleEndedSearcher, expose the non-crossing joint-history fact used by double-ended iterator wrappers. |
+| L6 | `Searcher_shared_init_ref` | 48 | 1 | Original full sharing-and-observation import retained at the ghost `init_ref_SplitInternal` hook. |
+| L7 | `require_double_ended_contract` | 169 | 6 | For a live assumed-correct searcher whose type carries DoubleEndedSearcher, expose the non-crossing joint-history fact used by double-ended iterator wrappers. |
 
 These seven declarations are not body proofs. They are the explicit Pattern-module interpretation used by the generic iterator proof. The challenge specification permits assuming the safety and functional correctness of `library/core/src/str/pattern.rs`; the review question is whether these declarations faithfully state that permitted behavior.
 
 ## Other imported Pattern contracts
 
-The proof also imports the constructor, getter, directional-match, and exclusive-reference contracts listed in `ASSUMPTION_LEDGER.json`. “Seven” therefore does **not** mean seven total assumptions. It means six named generic lifecycle laws plus one double-ended semantic law.
+The proof also imports the constructor, getter, directional-match, and exclusive-reference contracts listed in `ASSUMPTION_LEDGER.json`. This **partial experiment adds** `Searcher_observation_rebind` (line 57, one call at the nonghost remainder initializer) after native `init_ref_share_m` has established physical sharing and the initialized-reference borrow. The original L6 still supplies both at the separate ghost hook. “Seven” therefore names only the original six lifecycle laws plus L7, not the total number of imported contracts.
 
 ## Explicit `assume_correct` bodies in the positive primary proof
 

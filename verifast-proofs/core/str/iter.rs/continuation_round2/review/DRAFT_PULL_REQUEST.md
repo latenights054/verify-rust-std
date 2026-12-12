@@ -1,6 +1,6 @@
 # Verify Challenge 22 `str::iter` targets with an explicit Pattern-module boundary
 
-**Do not post this experimental L6 variant as a PR.** The green CI links belong to base commit `47a9651e`; the modified reference-observation law still requires a fresh proof and negative-control replay.
+**Do not post this partial L6 experiment as a PR.** The green CI links belong to base commit `47a9651e`; the nonghost native-init change still requires a fresh proof and negative-control replay, and the original full L6 import remains at the ghost hook.
 
 ## Relationship and attribution
 
