@@ -186,6 +186,10 @@ def main() -> dict:
     need(pins["main"]["statements"] == profile["expected_counts"]["main"], "Main statement checksum changed")
     need(pins["generic"]["statements"] == profile["expected_counts"]["generic_with_clients"],
          "Client statement checksum changed")
+    need(profile["count_provenance"] == {
+        "main": "observed_hosted_main_on_only_01027c28",
+        "generic_with_clients": "provisional_plus_four_unobserved",
+    }, "Experimental count provenance changed")
 
     receipt = {
         "status": "PASS_EXPERIMENTAL_L6_PARTIAL_SOURCE_GATE",
@@ -202,8 +206,9 @@ def main() -> dict:
         "explicit_assume_correct_bodies": 4,
         "callback_field_variance_in_primary": False,
         "targets": 16,
-        "baseline_expected_main_statements": pins["main"]["statements"],
-        "baseline_expected_client_statements": pins["generic"]["statements"],
+        "observed_main_on_statements": pins["main"]["statements"],
+        "provisional_client_statement_target": pins["generic"]["statements"],
+        "count_provenance": profile["count_provenance"],
         "fresh_proof_executed_by_this_gate": False,
         "positive_global_allow_dead_code": False,
         "remote_ci_executed_by_this_gate": False,

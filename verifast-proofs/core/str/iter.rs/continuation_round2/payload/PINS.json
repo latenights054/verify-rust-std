@@ -330,7 +330,7 @@
     ]
   },
   "generic": {
-    "statements": 2511,
+    "statements": 2515,
     "verified_names": [
       "align_up_unique",
       "strip_pointer_metadata_field_ptr",
@@ -942,7 +942,7 @@
     ]
   },
   "main": {
-    "statements": 2404,
+    "statements": 2408,
     "verified_names": [
       "align_up_unique",
       "strip_pointer_metadata_field_ptr",

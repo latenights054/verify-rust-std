@@ -2,9 +2,9 @@
   "schema_version": 1,
   "name": "CH22_L6_PARTIAL_NATIVE_INIT_SOURCE_EXPERIMENT",
   "files": {
-    "../PROFILE.json": "ae7a8a60ef0ca31f73696e1ecd251ce945ab27e072b1bde53938334fc10cb781",
-    "../verify_round2.py": "b53472cc99c712fe33a25fad3371f93cfae7350213e496a9a536c949f9dbc883",
-    "../payload/PINS.json": "1b34cbb36f0cc228936db7461f82aad8a6ece285d6dd44a491098b64f0d7832a",
+    "../PROFILE.json": "65b353a8b05132e9a40086d34d312ea1ea4be70a71bd9521f9a2cc4876a175f5",
+    "../verify_round2.py": "87c26dd599e170e7a7d5ce55545cf44a5c7f5f40df28b8e0746fc22280948851",
+    "../payload/PINS.json": "dbfd398a1ed1dcb18405e67474f87fbb4682f84df7d69243e443ac4b0e47e64f",
     "../payload/reproduce.py": "f597851c4b4848f33e3ea5f8a52eeac3660793ee7f2eccdc552d50629fbfe063",
     "../payload/generic_direct/pattern.rsspec": "d32679f87c752b4804ba11ba80e000d8f0b5a839bd90bb0f7de63f4ef2857bd7",
     "../payload/generic_direct/main/verified/str/iter.rs": "ecde6c78d13e894b90d66a13fede9511d942af963f265d4fe5a2772ddf40bdbf",
@@ -12,7 +12,7 @@
     "../../continuation/PROFILE.json": "b008f57e2bd7ade04a44b32da2af497420cabe19918c7339bea071e889b3303f",
     "../../continuation/verify.py": "0d95a00e7d4c01ef82bd3398dda545a244e6e0f008a8c04b7a40201c2aa122d6",
     "../../../../../../.github/workflows/verifast-challenge-22-continuation-round2.yml": "f011d34dc1119dfa7b68e531daff5d67c70319cad8dcf7f3f737ba58873fea2c",
-    "ASSUMPTION_LEDGER.json": "270a1e6cae080fe13f4f12f0b96cfa6749cd166e6586874404123218baa8caf9",
+    "ASSUMPTION_LEDGER.json": "8f9b236d3eccf48bf1d7084057345b3856bf2e05c9691f78eaa8a1214a48d22c",
     "TARGET_COVERAGE.csv": "19b429c1e83bd257bb4e4b1fd3a6346024747541e7b4c2bb7a03716f38f3833b"
   },
   "expected_lifecycle_calls": {
@@ -120,8 +120,8 @@
     "str::iter::<str::iter::Bytes<'_> as core::iter::Iterator>::__iterator_get_unchecked"
   ],
   "expected_counts": {
-    "main": 2404,
-    "generic_with_clients": 2511
+    "main": 2408,
+    "generic_with_clients": 2515
   },
   "expected_profile_flags": {
     "seven_imported_Pattern_laws_remain": true,
@@ -129,17 +129,21 @@
     "partial_native_l6_remainder_only": true
   },
   "self_files": {
-    "review_gate.py": "16ea19be69810e5732361ac515e061ca0a1485ff08359b67da378f6611c5fe2d",
+    "review_gate.py": "d3af78296017a26d24c882eb5e2e0a7ff33e6fd94e237577ac614f41476b81ca",
     "review_controls.py": "77bf3ca2981b50e871516eef3f57d131152ba861693109e18fb730fefafdc206",
-    "ASSUMPTION_LEDGER.md": "0abd2e70b704b3e929cd461fb92395121bb7d139e613f1de18228c1414d18208",
-    "PRIMARY_CLAIM.md": "e80d030668776ea1e3e7930bedd24680ee94cdf65069989701bc379fd09c3816",
+    "ASSUMPTION_LEDGER.md": "bc971d5b9509a589dde6ae0be4e035512f23ce3169585e0d1ed288288820534a",
+    "PRIMARY_CLAIM.md": "d67408842e9b65e14a34c6c6ba2cd66ee626a66cb8ada258c85dc6e373d8864d",
     "SUBMISSION_CHECKLIST.md": "a622e69fb0758f4e5ca8b958bdd7c60857c0a776de37a42e5df309f5a017b04f",
-    "DRAFT_PULL_REQUEST.md": "40d5cf6ba90e5b4970d7b982dc7891be7d1999e59b540e9eb7cfc718554b2724"
+    "DRAFT_PULL_REQUEST.md": "55c0a6c4bb2bafc475a166986c019f89faab31b9355c4944ff825003145ded0a"
   },
   "required_pattern_contract_fragments": [
     "fn into_searcher<'a>(self: Self, haystack: &'a str)",
     "fn haystack<'b>(self: &'b Self) -> &'a str;",
     "fn next_match<'b>(self: &'b mut Self)",
     "fn next_match_back<'b>(self: &'b mut Self)"
-  ]
+  ],
+  "count_provenance": {
+    "main": "observed_hosted_main_on_only_01027c28",
+    "generic_with_clients": "provisional_plus_four_unobserved"
+  }
 }

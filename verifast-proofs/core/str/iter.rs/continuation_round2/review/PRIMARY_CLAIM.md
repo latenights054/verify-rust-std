@@ -1,6 +1,6 @@
 # Challenge 22 primary submission claim
 
-**Experimental branch warning:** the bullets below describe the green base commit `47a9651e`, not this partial L6 variant. Its nonghost remainder initializer uses native sharing plus semantic rebind, while the ghost initializer retains the original full L6 import. No fresh verifier or CI replay of this partial variant is claimed.
+**Experimental branch warning:** the bullets below describe the green base commit `47a9651e`, not this partial L6 variant. Its nonghost remainder initializer uses native sharing plus semantic rebind, while the ghost initializer retains the original full L6 import. Hosted CI on `01027c28` observed `main_on` succeed with **2,408** statements; `main_off`, composed clients, semantic controls, and refinements have not completed for this variant. The **2,515** client count is only a provisional next-run assertion, not an observation.
 
 ## What this patch claims
 

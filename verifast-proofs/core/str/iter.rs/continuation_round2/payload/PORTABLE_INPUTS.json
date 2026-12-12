@@ -37,6 +37,6 @@
   "pattern_crate/pattern.rs": "fc7b5a29d07f1b219a53f7f57cf8a7299aff21b92bc6bbc876fa1612a493226d",
   "inputs/pattern_native.rs": "f398ddcfc9e1f30afe5c94ece213cc475a2fffa989f84968869f8f84fc234586",
   "native_source_guard.py": "bb7243a66d78fbe7ae8a1e194f3fe8605162be6cd36b0cbd9d727873f11781b8",
-  "PINS.json": "1b34cbb36f0cc228936db7461f82aad8a6ece285d6dd44a491098b64f0d7832a",
+  "PINS.json": "dbfd398a1ed1dcb18405e67474f87fbb4682f84df7d69243e443ac4b0e47e64f",
   "reproduce.py": "f597851c4b4848f33e3ea5f8a52eeac3660793ee7f2eccdc552d50629fbfe063"
 }

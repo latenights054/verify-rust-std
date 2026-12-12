@@ -67,7 +67,7 @@ def main():
             record['status']='PASS_R2_REPOSITORY_PREFLIGHT_NO_NEW_PROOF_RUN';record['preflight_receipt_sha256']=sha(out/'generic/PREFLIGHT_RECEIPT.json')
         else:
             result=load(out/'generic/RECEIPT.json');need(result['status']=='PASS' and result['kind']=='generic','R2 generic runner incomplete');records={x['name']:x for x in result['records']};need(set(records)==set(profile['required_gate_names']),'Missing or unexpected R2 gate')
-            for name,count in [('main_on',2404),('main_off',2404),('generic_on',2511),('generic_off',2511)]:need(records[name]['status']=='PASS' and records[name]['exit_code']==0 and records[name]['statements']==[count],'R2 positive gate differs: '+name)
+            for name,count in [('main_on',2408),('main_off',2408),('generic_on',2515),('generic_off',2515)]:need(records[name]['status']=='PASS' and records[name]['exit_code']==0 and records[name]['statements']==[count],'R2 positive gate differs: '+name)
             for name in profile['required_rejections']:need(records[name]['status']=='PASS' and records[name]['exit_code']!=0 and records[name]['expected_error'],'R2 rejection gate incomplete: '+name)
             for item in result['records']:
                 need(item['status']=='PASS','R2 command failed: '+item['name']);need(sha(out/'generic'/(item['name']+'.log'))==item['log_sha256'],'R2 log changed: '+item['name'])

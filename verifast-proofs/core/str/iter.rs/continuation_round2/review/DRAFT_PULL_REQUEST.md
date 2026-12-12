@@ -1,6 +1,6 @@
 # Verify Challenge 22 `str::iter` targets with an explicit Pattern-module boundary
 
-**Do not post this partial L6 experiment as a PR.** The green CI links belong to base commit `47a9651e`; the nonghost native-init change still requires a fresh proof and negative-control replay, and the original full L6 import remains at the ghost hook.
+**Do not post this partial L6 experiment as a PR.** Hosted `main_on` on `01027c28` verified 2,408 statements, but the driver stopped at its stale count pin before other modes, clients, semantic controls, or refinements. The 2,515 client target is provisional. The original full L6 import remains at the ghost hook.
 
 ## Relationship and attribution
 

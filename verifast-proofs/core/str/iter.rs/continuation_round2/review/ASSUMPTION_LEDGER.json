@@ -244,7 +244,7 @@
     "reason": "The callback supplement is research evidence only and is not invoked by the repository R1/R2 workflow."
   },
   "not_claimed": [
-    "A fresh verifier result for this experimental partial L6 split.",
+    "A complete verifier result for this experimental partial L6 split; only hosted main_on at 2408 has been observed.",
     "Elimination of the original full L6 import at the ghost SplitInternal hook.",
     "A body proof of every Pattern/Searcher implementation.",
     "Soundness of VeriFast, rustc, Kani, CBMC, or the custom projection frontend.",

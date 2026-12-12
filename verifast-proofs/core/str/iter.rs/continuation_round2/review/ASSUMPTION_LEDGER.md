@@ -35,4 +35,4 @@ The callback field-variance verifier extension—including its internal `#assume
 
 ## Claim boundary
 
-The green base commit recorded an unbounded 16-slot proof under its earlier L6 contract, with 2,404 statements in the main profile and 2,511 with composed clients. **Those counts and results are not a proof of this modified L6 variant.** Its source and static review gates must pass, followed by a fresh positive proof, all negative controls, and both source refinements before any submission claim.
+The green base commit recorded an unbounded 16-slot proof under its earlier L6 contract, with 2,404 statements in the main profile and 2,511 with composed clients. For this partial variant, hosted CI on `01027c28` observed `main_on` pass with **2,408** statements before the driver rejected the stale 2,404 pin. The **2,515** composed-client target is a provisional +4 hypothesis, not a result. `main_off`, clients, all semantic controls, and both source refinements must pass before any submission claim.

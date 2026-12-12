@@ -42,11 +42,11 @@
     "payload/pattern_crate/pattern.rs": "fc7b5a29d07f1b219a53f7f57cf8a7299aff21b92bc6bbc876fa1612a493226d",
     "payload/inputs/pattern_native.rs": "f398ddcfc9e1f30afe5c94ece213cc475a2fffa989f84968869f8f84fc234586",
     "payload/native_source_guard.py": "bb7243a66d78fbe7ae8a1e194f3fe8605162be6cd36b0cbd9d727873f11781b8",
-    "payload/PINS.json": "1b34cbb36f0cc228936db7461f82aad8a6ece285d6dd44a491098b64f0d7832a",
+    "payload/PINS.json": "dbfd398a1ed1dcb18405e67474f87fbb4682f84df7d69243e443ac4b0e47e64f",
     "payload/reproduce.py": "f597851c4b4848f33e3ea5f8a52eeac3660793ee7f2eccdc552d50629fbfe063",
-    "payload/PORTABLE_INPUTS.json": "f6755c4c403d90bc5ce954effe14f7992e0c008306c42d7c997f03322d222941",
-    "verify_round2.py": "b53472cc99c712fe33a25fad3371f93cfae7350213e496a9a536c949f9dbc883",
-    "README.md": "743f27e76b56242c8bda38a40a08fb42fb3dc1430cddc2610d37ed7a9cf4b3f8"
+    "payload/PORTABLE_INPUTS.json": "8add09287de9d4f3994edb60fc46a3f78961419fa9f1fa8bc259847b7d044144",
+    "verify_round2.py": "87c26dd599e170e7a7d5ce55545cf44a5c7f5f40df28b8e0746fc22280948851",
+    "README.md": "37ff46250461ce448f4b938e0b48921546409506f8ce6997e0fdc577225325d1"
   },
   "r1_required_files": {
     "PROFILE.json": "b008f57e2bd7ade04a44b32da2af497420cabe19918c7339bea071e889b3303f",
