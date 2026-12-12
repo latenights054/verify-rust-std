@@ -1717,24 +1717,28 @@ impl String {
 
         while guard.idx < len {
             let ch =
-                // SAFETY: `guard.idx` is positive-or-zero and less that len so the `get_unchecked`
-                // is in bound. `self` is valid UTF-8 like string and the returned slice starts at
-                // a unicode code point so the `Chars` always return one character.
-                unsafe { guard.s.get_unchecked(guard.idx..len).chars().next().unwrap_unchecked() };
+                // SAFETY: `guard.idx < len`, so the unchecked range is in bounds. Bytes in
+                // `guard.idx..len` have not been modified and are the valid UTF-8 suffix of the
+                // original string. Construct the temporary `str` from that suffix only; the packed
+                // prefix and stale bytes before `guard.idx` need not form valid UTF-8 together.
+                unsafe {
+                    str::from_utf8_unchecked(guard.s.vec.as_slice().get_unchecked(guard.idx..len))
+                        .chars()
+                        .next()
+                        .unwrap_unchecked()
+                };
             let ch_len = ch.len_utf8();
 
             if !f(ch) {
                 guard.del_bytes += ch_len;
             } else if guard.del_bytes > 0 {
-                // SAFETY: `guard.idx` is in bound and `guard.del_bytes` represent the number of
-                // bytes that are erased from the string so the resulting `guard.idx -
-                // guard.del_bytes` always represent a valid unicode code point.
-                //
-                // `guard.del_bytes` >= `ch.len_utf8()`, so taking a slice with `ch.len_utf8()` len
-                // is safe.
+                // SAFETY: `guard.del_bytes <= guard.idx`, so the destination starts in the
+                // allocation. The current character ends at or before `len`, hence
+                // `(guard.idx - guard.del_bytes) + ch.len_utf8() <= len`. The character was decoded
+                // before this write; any overlap with its old encoding is therefore harmless.
                 ch.encode_utf8(unsafe {
                     crate::slice::from_raw_parts_mut(
-                        guard.s.as_mut_ptr().add(guard.idx - guard.del_bytes),
+                        guard.s.vec.as_mut_ptr().add(guard.idx - guard.del_bytes),
                         ch.len_utf8(),
                     )
                 });
