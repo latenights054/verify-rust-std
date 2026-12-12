@@ -1,5 +1,7 @@
 # Challenge 22 primary submission checklist
 
+**Experimental L6 variant:** the completed items below belong to green base commit `47a9651e`. Do not treat source-gate success on this branch as proof completion.
+
 ## Complete locally
 
 - Exact R1 source-only binding passes.

@@ -1,5 +1,7 @@
 # Challenge 22: round 2 generic reference-observation repair
 
+**Isolated L6 split experiment:** this copy narrows the imported alias law but has not been freshly verified. Historical counts below are from the green base, not from this modified proof source.
+
 This is a separate repository integration for the repaired generic profile. It preserves the historical `../continuation` profile and workflow unchanged.
 
 The new Pattern observation is indexed by the actual reference. Moving an observation to an initialized alias requires the explicit shared-reference initialization law under a mask containing `Nlft`, plus the checked atomic transport in `SplitInternal::remainder`. Equality of reference origins alone no longer transports this resource. The new rejection control verifies that distinction.

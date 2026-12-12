@@ -2792,7 +2792,11 @@ lem Searcher_observation_init_runtime<'a, S>(k: lifetime_t, t: thread_id_t, p: *
         close Pre();
         produce_lem_ptr_chunk atomic_block(Pre, Post)() {
             open Pre();
-            ch22_pattern::pattern::Searcher_shared_init_ref::<'a, S>(k, t, p);
+            ref_init_perm_inv::<S>();
+            produce_type_interp::<S>();
+            init_ref_share_m::<S>(k, t, p);
+            leak type_interp::<S>();
+            ch22_pattern::pattern::Searcher_observation_rebind::<'a, S>(k, t, p, x, h, hb);
             close Post();
         } {
             perform_atomically();
@@ -5575,7 +5579,10 @@ lem init_ref_SplitInternal<'a, P>(p: *SplitInternal<'a, P>)
             ref_init_perm_inv::< <P as ch22_pattern::pattern::Pattern<'a>>::Searcher>();
             note(pointer_within_limits(ref_origin(&(*p).matcher)));
             note(pointer_within_limits(&(*p).matcher));
-            ch22_pattern::pattern::Searcher_shared_init_ref::<'a, <P as ch22_pattern::pattern::Pattern<'a>>::Searcher>(k, t, &(*p).matcher);
+            produce_type_interp::< <P as ch22_pattern::pattern::Pattern<'a>>::Searcher>();
+            init_ref_share_m::< <P as ch22_pattern::pattern::Pattern<'a>>::Searcher>(k, t, &(*p).matcher);
+            leak type_interp::< <P as ch22_pattern::pattern::Pattern<'a>>::Searcher>();
+            ch22_pattern::pattern::Searcher_observation_rebind::<'a, <P as ch22_pattern::pattern::Pattern<'a>>::Searcher>(k, t, &(*p).matcher, &(*x).matcher, hay, hb);
             close SplitInternal_shared_view::<'a, P>(k, t, p, w);
             close SplitInternal_share::<'a, P>(k, t, p);
             leak SplitInternal_share::<'a, P>(k, t, p);

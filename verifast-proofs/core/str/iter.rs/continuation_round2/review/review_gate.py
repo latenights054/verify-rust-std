@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic audit of the Challenge 22 primary R1/R2 claim boundary."""
+"""Deterministic source audit for the unverified Challenge 22 L6 split experiment."""
 from __future__ import annotations
 
 import argparse
@@ -65,6 +65,7 @@ def main() -> dict:
     ledger_path = HERE / "ASSUMPTION_LEDGER.json"
     profile = json.loads(profile_path.read_text())
     ledger = json.loads(ledger_path.read_text())
+    need(ledger["status"] == "EXPERIMENTAL_L6_SOURCE_BOUND_ONLY", "Experimental ledger status differs")
 
     for relative, expected in profile.get("self_files", {}).items():
         need(sha(HERE / relative) == expected, f"Changed review file: {relative}")
@@ -181,8 +182,8 @@ def main() -> dict:
          "Client statement checksum changed")
 
     receipt = {
-        "status": "PASS_PRIMARY_REVIEW_GATE",
-        "repository_tree_scope": "R1+R2 primary repository profile",
+        "status": "PASS_EXPERIMENTAL_L6_SOURCE_GATE",
+        "repository_tree_scope": "R1+R2 L6 split source experiment; proof not replayed",
         "review_profile_sha256": sha(profile_path),
         "assumption_ledger_sha256": sha(ledger_path),
         "pattern_spec_sha256": sha(spec),
@@ -194,8 +195,9 @@ def main() -> dict:
         "explicit_assume_correct_bodies": 4,
         "callback_field_variance_in_primary": False,
         "targets": 16,
-        "main_statements": pins["main"]["statements"],
-        "client_statements": pins["generic"]["statements"],
+        "baseline_expected_main_statements": pins["main"]["statements"],
+        "baseline_expected_client_statements": pins["generic"]["statements"],
+        "fresh_proof_executed_by_this_gate": False,
         "positive_global_allow_dead_code": False,
         "remote_ci_executed_by_this_gate": False,
         "challenge_acceptance_claim": False,
@@ -212,5 +214,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print(f"FAIL_PRIMARY_REVIEW_GATE: {exc}", file=sys.stderr)
+        print(f"FAIL_EXPERIMENTAL_L6_SOURCE_GATE: {exc}", file=sys.stderr)
         raise

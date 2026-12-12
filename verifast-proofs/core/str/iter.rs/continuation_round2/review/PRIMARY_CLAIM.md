@@ -1,5 +1,7 @@
 # Challenge 22 primary submission claim
 
+**Experimental branch warning:** the bullets below describe the green base commit `47a9651e`, not this modified L6 variant. No fresh verifier or CI replay of the variant is claimed.
+
 ## What this patch claims
 
 - The repository R1 and R2 pipelines bind their proof copies to the pinned native `str::iter` and `str::pattern` sources.

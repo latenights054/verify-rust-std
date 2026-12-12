@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mutation controls for the static Challenge 22 primary-review gate."""
+"""Mutation controls for the experimental Challenge 22 L6 source gate."""
 from __future__ import annotations
 
 import argparse
@@ -43,7 +43,7 @@ def main() -> None:
     need(REPO is not None, "Repository root not found")
 
     baseline = run_gate(REPO)
-    need(baseline.returncode == 0 and "PASS_PRIMARY_REVIEW_GATE" in baseline.stdout,
+    need(baseline.returncode == 0 and "PASS_EXPERIMENTAL_L6_SOURCE_GATE" in baseline.stdout,
          "Baseline review gate did not pass")
 
     cases = []
@@ -88,7 +88,7 @@ def main() -> None:
 
     receipt = {
         "status": "PASS_REVIEW_GATE_CONTROLS",
-        "baseline": "PASS_PRIMARY_REVIEW_GATE",
+        "baseline": "PASS_EXPERIMENTAL_L6_SOURCE_GATE",
         "cases": cases,
         "case_count": len(cases),
     }

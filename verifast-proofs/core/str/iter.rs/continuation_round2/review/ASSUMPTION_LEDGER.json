@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "status": "PRIMARY_BOUNDARY_EXPLICIT",
+  "status": "EXPERIMENTAL_L6_SOURCE_BOUND_ONLY",
   "source": {
     "pattern_spec": "payload/generic_direct/pattern.rsspec",
-    "pattern_spec_sha256": "cc144e29220eb25a376b5efd292f939b88ceaf8e1b7c25d8d346955c7efe915a",
+    "pattern_spec_sha256": "a6673d1af25aea128a9ccce44d5951668a254903d397046b742193cd19aff8ce",
     "main_verified_source": "payload/generic_direct/main/verified/str/iter.rs",
-    "main_verified_source_sha256": "d3de963a0c17f7f05e4166f2b8bf567ad1f31029e574031f69f82b870d8d8193",
+    "main_verified_source_sha256": "97fd2b96d6097265794ba7949864464d03eea753dbd4e2afc2df3adad2f2a4a2",
     "challenge_assumption_basis": "Challenge 22 assumption 2 permits assuming safety and functional correctness of library/core/src/str/pattern.rs."
   },
   "opaque_module_predicates": [
@@ -26,17 +26,17 @@
     },
     {
       "symbol": "Searcher_access",
-      "line": 51,
+      "line": 58,
       "role": "Dispatches shared versus exclusive access."
     },
     {
       "symbol": "Searcher_ref",
-      "line": 57,
+      "line": 64,
       "role": "Exclusive reference view allowing interior mutation."
     },
     {
       "symbol": "Searcher_ref_end_token",
-      "line": 58,
+      "line": 65,
       "role": "Restoration token for exclusive reference access."
     }
   ],
@@ -46,9 +46,9 @@
       "symbol": "Searcher_state_cancel",
       "declaration_line": 13,
       "primary_call_lines": [
-        5188,
-        5212,
-        5236
+        5192,
+        5216,
+        5240
       ],
       "primary_call_count": 3,
       "meaning": "Destructively cancel the opaque module refinement into native ownership.",
@@ -59,15 +59,15 @@
       "symbol": "Searcher_state_send",
       "declaration_line": 18,
       "primary_call_lines": [
-        5197,
-        5221,
-        5245,
-        5269,
-        5293,
-        5317,
-        5341,
-        5365,
-        5389
+        5201,
+        5225,
+        5249,
+        5273,
+        5297,
+        5321,
+        5345,
+        5369,
+        5393
       ],
       "primary_call_count": 9,
       "meaning": "Move the opaque refinement between threads only under the native Send fact.",
@@ -78,9 +78,9 @@
       "symbol": "Searcher_share_refinement",
       "declaration_line": 32,
       "primary_call_lines": [
-        5511,
-        5687,
-        5802
+        5515,
+        5694,
+        5809
       ],
       "primary_call_count": 3,
       "meaning": "Turn a full borrow of the refined slot into native sharing plus an observation.",
@@ -91,7 +91,7 @@
       "symbol": "Searcher_shared_mono",
       "declaration_line": 36,
       "primary_call_lines": [
-        5478
+        5482
       ],
       "primary_call_count": 1,
       "meaning": "Restrict a shared observation to a shorter included lifetime.",
@@ -102,7 +102,7 @@
       "symbol": "Searcher_shared_sync",
       "declaration_line": 40,
       "primary_call_lines": [
-        5495
+        5499
       ],
       "primary_call_count": 1,
       "meaning": "Move a shared observation between threads only under the native Sync fact.",
@@ -110,21 +110,21 @@
     },
     {
       "id": "L6",
-      "symbol": "Searcher_shared_init_ref",
-      "declaration_line": 47,
+      "symbol": "Searcher_observation_rebind",
+      "declaration_line": 49,
       "primary_call_lines": [
-        2795,
-        5578
+        2799,
+        5585
       ],
       "primary_call_count": 2,
-      "meaning": "Transport sharing and the observation to a genuinely initialized reference.",
-      "basis": "Imported Pattern-module functional-correctness interface; concrete Char counterparts are supplementary evidence, not universal bodies."
+      "meaning": "Transport only the semantic observation between same-origin live aliases after native initialized-reference sharing is established.",
+      "basis": "Imported Pattern-module semantic observation relation; physical share and initialized-reference borrow now come from native init_ref_share_m. This is an unverified experiment."
     }
   ],
   "seventh_imported_semantic_law": {
     "id": "L7",
     "symbol": "require_double_ended_contract",
-    "declaration_line": 154,
+    "declaration_line": 161,
     "primary_call_lines": [
       1990,
       2067,
@@ -140,65 +140,65 @@
   "other_imported_pattern_contracts": [
     {
       "symbol": "init_ref_Searcher",
-      "declaration_line": 61,
+      "declaration_line": 68,
       "primary_call_lines": [
-        3093,
-        3155,
-        3233,
-        3356,
-        3482,
-        4133,
-        4230,
-        4357,
-        4452
+        3097,
+        3159,
+        3237,
+        3360,
+        3486,
+        4137,
+        4234,
+        4361,
+        4456
       ],
       "primary_call_count": 9,
       "category": "exclusive-reference lifecycle"
     },
     {
       "symbol": "end_ref_Searcher",
-      "declaration_line": 67,
+      "declaration_line": 74,
       "primary_call_lines": [
-        2925,
-        2966,
-        3011,
-        3100,
-        3161,
-        3239,
-        3362,
-        3488,
-        4017,
-        4050,
-        4137,
-        4152,
-        4234,
-        4249,
-        4361,
-        4376,
-        4456,
-        4471
+        2929,
+        2970,
+        3015,
+        3104,
+        3165,
+        3243,
+        3366,
+        3492,
+        4021,
+        4054,
+        4141,
+        4156,
+        4238,
+        4253,
+        4365,
+        4380,
+        4460,
+        4475
       ],
       "primary_call_count": 18,
       "category": "exclusive-reference lifecycle"
     },
     {
       "symbol": "Pattern::into_searcher",
-      "declaration_line": 86,
+      "declaration_line": 93,
       "category": "constructor contract"
     },
     {
       "symbol": "Searcher::haystack",
-      "declaration_line": 98,
+      "declaration_line": 105,
       "category": "getter contract"
     },
     {
       "symbol": "Searcher::next_match",
-      "declaration_line": 107,
+      "declaration_line": 114,
       "category": "forward directional-match contract"
     },
     {
       "symbol": "ReverseSearcher::next_match_back",
-      "declaration_line": 129,
+      "declaration_line": 136,
       "category": "reverse directional-match contract"
     }
   ],
@@ -235,9 +235,10 @@
     "reason": "The callback supplement is research evidence only and is not invoked by the repository R1/R2 workflow."
   },
   "not_claimed": [
+    "A fresh verifier result for this experimental L6 split.",
     "A body proof of every Pattern/Searcher implementation.",
     "Soundness of VeriFast, rustc, Kani, CBMC, or the custom projection frontend.",
-    "Remote GitHub Actions completion for this patch stack.",
+    "Remote GitHub Actions completion for this experimental variant.",
     "Maintainer or committee acceptance, merge, or award."
   ]
 }

@@ -1,6 +1,6 @@
 # Challenge 22 primary assumption ledger
 
-This ledger is generated from the exact Round 2 repository payload. It separates the **primary CI claim** from the optional callback research supplement.
+This ledger is generated from the isolated **unverified L6 split experiment**, not the green primary CI commit. It separates the source-bound assumption footprint from any future proof result.
 
 ## Seven named imported laws
 
@@ -11,8 +11,8 @@ This ledger is generated from the exact Round 2 repository payload. It separates
 | L3 | `Searcher_share_refinement` | 32 | 3 | Turn a full borrow of the refined slot into native sharing plus an observation. |
 | L4 | `Searcher_shared_mono` | 36 | 1 | Restrict a shared observation to a shorter included lifetime. |
 | L5 | `Searcher_shared_sync` | 40 | 1 | Move a shared observation between threads only under the native Sync fact. |
-| L6 | `Searcher_shared_init_ref` | 47 | 2 | Transport sharing and the observation to a genuinely initialized reference. |
-| L7 | `require_double_ended_contract` | 154 | 6 | For a live assumed-correct searcher whose type carries DoubleEndedSearcher, expose the non-crossing joint-history fact used by double-ended iterator wrappers. |
+| L6 | `Searcher_observation_rebind` | 49 | 2 | Transport only the semantic observation after native initialization establishes sharing and the initialized-reference borrow. |
+| L7 | `require_double_ended_contract` | 161 | 6 | For a live assumed-correct searcher whose type carries DoubleEndedSearcher, expose the non-crossing joint-history fact used by double-ended iterator wrappers. |
 
 These seven declarations are not body proofs. They are the explicit Pattern-module interpretation used by the generic iterator proof. The challenge specification permits assuming the safety and functional correctness of `library/core/src/str/pattern.rs`; the review question is whether these declarations faithfully state that permitted behavior.
 
@@ -35,4 +35,4 @@ The callback field-variance verifier extension—including its internal `#assume
 
 ## Claim boundary
 
-The primary claim is an unbounded local proof of the 16 Challenge 22 target slots under the explicit contracts above, with 2,404 statements in the main profile and 2,511 with composed clients in both debug-assertion modes. It is not a claim of verifier soundness, remote CI completion, committee acceptance, merge, or award.
+The green base commit recorded an unbounded 16-slot proof under its earlier L6 contract, with 2,404 statements in the main profile and 2,511 with composed clients. **Those counts and results are not a proof of this modified L6 variant.** Its source and static review gates must pass, followed by a fresh positive proof, all negative controls, and both source refinements before any submission claim.

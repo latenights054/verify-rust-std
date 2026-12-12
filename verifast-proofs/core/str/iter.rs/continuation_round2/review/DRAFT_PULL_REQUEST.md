@@ -1,5 +1,7 @@
 # Verify Challenge 22 `str::iter` targets with an explicit Pattern-module boundary
 
+**Do not post this experimental L6 variant as a PR.** The green CI links belong to base commit `47a9651e`; the modified reference-observation law still requires a fresh proof and negative-control replay.
+
 ## Relationship and attribution
 
 This is an attributed continuation of Anthony (Tony) Gair's Challenge 22 PR #832 at head `26185199514a861e1ad9ff53779ec4ea687f3edc`, not an independently authored replacement. The branch preserves his original commits and notices, adds the R1 and R2 proof continuations, and then the R3 review gate. It also retains the recorded provenance of reused Challenge 20 PR #826 tooling and supplied artifacts. If #832 merges first, the stack needs a deliberate rebase rather than a silent claim of sole authorship.
