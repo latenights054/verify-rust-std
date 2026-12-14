@@ -1,0 +1,14 @@
+--- string.rs
++++ string.rs
+@@ -3102,10 +3102,8 @@
+                 // `(guard.idx - guard.del_bytes) + ch.len_utf8() <= len`. The character was decoded
+                 // before this write; any overlap with its old encoding is therefore harmless.
+                 //@ let dst_off = idx - del;
+-                //@ std::vec::Vec_unseparate_elems(v0);
+-                //@ let spare_buf = std::vec::Vec_separate_spare(v0);
+                 unsafe {
+-                    retain_write_char__VeriFast_wrapper(ch, guard.s.vec.as_mut_ptr(), guard.idx, guard.del_bytes);
++                    retain_write_char__VeriFast_wrapper(ch, guard.s.as_mut_ptr(), guard.idx, guard.del_bytes);
+                 }
+                 //@ let pref = take(dst_off, cur_bs);
+                 //@ let written = char_utf8(ch);

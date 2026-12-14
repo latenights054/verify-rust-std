@@ -19,9 +19,26 @@ VF_PATCHED_BIN="$(bash ../../tools/build-patched-verifast.sh)"
 VF_RUST_TOOLCHAIN=nightly-2026-09-25
 RUSTC="$(rustup which --toolchain "$VF_RUST_TOOLCHAIN" rustc)"
 RUSTC_VERSION="$("$RUSTC" -vV)"
+if ! grep -Fxq "release: 1.100.0-nightly" <<< "$RUSTC_VERSION" ||
+   ! grep -Fxq "commit-hash: f7575a9da8e4a4fca3b5668d5a2ea7476db44b3f" <<< "$RUSTC_VERSION"; then
+  echo "rustc pin mismatch: expected nightly-2026-09-25 f7575a9" >&2
+  exit 1
+fi
 HOST_TRIPLE="$(sed -n 's/^host: //p' <<< "$RUSTC_VERSION")"
 VF_WORK_ROOT="$(cd ../../../library && pwd)/target"
 mkdir -p "$VF_WORK_ROOT"
+
+check_core_pin() {
+  local core_src=$1
+  {
+    echo "efe182d20200e0ef6206a1eeea492fdfcf419f2f14011a5e9ff56ae2f4cd6a2c  slice/mod.rs"
+    echo "080ad30d5226cc0089ba585248b88118921d19440f9c57c48371bca0d67e219d  slice/index.rs"
+    echo "d05a661966104ee074957fb06263b40efa586b56c80248b5ae74cfbf47ad5c70  ub_checks.rs"
+  } | (cd "$core_src" && sha256sum -c) || {
+    echo "rust-src pin mismatch: $core_src" >&2
+    return 1
+  }
+}
 
 verify_target() (
   TARGET_TRIPLE=$1
@@ -39,6 +56,7 @@ verify_target() (
     rustup component add rust-src --toolchain "$VF_RUST_TOOLCHAIN"
   fi
 
+  check_core_pin "$RUST_SRC/core/src"
   echo "Building the String proof sysroot for $TARGET_TRIPLE with $VF_RUST_TOOLCHAIN"
   cp -R "$RUST_SRC/core/src" "$WORK_DIR/core/src"
   ln -s "$RUST_SRC/stdarch" "$WORK_DIR/stdarch"
@@ -47,6 +65,7 @@ verify_target() (
   if [[ -n "$variant" ]]; then
     patch --fuzz=0 -p1 -d "$WORK_DIR/core/src" < "../string.rs-negative/$variant.patch"
   fi
+  check_core_pin "$WORK_DIR/core/src"
   "$RUSTC" --target "$TARGET_TRIPLE" --crate-name core --edition=2024 "$WORK_DIR/core/src/lib.rs" --crate-type lib \
     -C embed-bitcode=no -Z force-unstable-if-unmarked -A warnings \
     -o "$SYSROOT_LIB/libcore_string.rlib"
@@ -197,10 +216,33 @@ PY
       fi
     }
 
+    echo "Checking rust-src pin sensitivity"
+    pin_mut="$WORK_DIR/core-pin-negative"
+    mkdir -p "$pin_mut/slice"
+    cp "$RUST_SRC/core/src/slice/mod.rs" "$pin_mut/slice/mod.rs"
+    cp "$RUST_SRC/core/src/slice/index.rs" "$pin_mut/slice/index.rs"
+    cp "$RUST_SRC/core/src/ub_checks.rs" "$pin_mut/ub_checks.rs"
+    for rel in slice/mod.rs slice/index.rs ub_checks.rs; do
+      echo >> "$pin_mut/$rel"
+      if check_core_pin "$pin_mut" > "$WORK_DIR/pin-negative.log" 2>&1; then
+        echo "Expected rust-src pin rejection for $rel" >&2
+        return 1
+      fi
+      if ! grep -Fq "$rel: FAILED" "$WORK_DIR/pin-negative.log"; then
+        cat "$WORK_DIR/pin-negative.log" >&2
+        return 1
+      fi
+      cp "$RUST_SRC/core/src/$rel" "$pin_mut/$rel"
+      check_core_pin "$pin_mut" > /dev/null
+      echo "Rejected changed $rel"
+    done
+
     check_mutation replace-range-wrong-boundary 'Cannot prove is_char_boundary' 'are not equal: FieldTerm'
     vec_storage_missing='No matching heap chunks: points_to<std::vec::Vec<u8, std::alloc::Global>>'
     check_mutation replace-range-forget-splice "$vec_storage_missing"
     check_mutation drain-drop-forget-drain "$vec_storage_missing"
+    check_mutation retain-whole-buffer-precondition "Cannot prove is_valid_utf8(cur_bs)"
+    check_mutation retain-deref-write-f1 "Cannot prove is_valid_utf8"
 
     echo 'Checking function-item eligibility'
     expect_rejection "$WORK_DIR/function-item.log" 'Local function item has no verified body: unchecked_by_verifast' \
