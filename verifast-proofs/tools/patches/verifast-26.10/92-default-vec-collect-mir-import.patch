@@ -1,15 +1,16 @@
---- a/src/refinement_checker/refinement_checker.ml
-+++ b/src/refinement_checker/refinement_checker.ml
+diff -ru tbase/verifast-26.10/src/refinement_checker/refinement_checker.ml tno91/verifast-26.10/src/refinement_checker/refinement_checker.ml
+--- a/src/refinement_checker/refinement_checker.ml	2026-12-14 06:09:25.648338683 +0100
++++ b/src/refinement_checker/refinement_checker.ml	2026-12-14 06:09:46.548476012 +0100
 @@ -546,6 +546,8 @@
                initializes_only_field_from_argument=false;
                calls_mutable_field_with_unit=false;
                calls_resolved_mutable_closure=false;
 +              imported_bodies=[];
 +              imported_callee=Stdint.Uint32.zero;
-               returns_byte_slice_as_str=false;
-               returns_mutable_byte_slice_as_str=false;
                casts_boxed_utf8=false;
-@@ -569,6 +571,7 @@
+               delegates_string_range_index=false;
+                             local_collect={from_iter={kind=Bool}; required_bodies=[]; forwarding_error=""}
+@@ -567,6 +569,7 @@
                };
                target={index=Stdint.Uint32.of_int 2};
                unwind_action=Cleanup {index=Stdint.Uint32.of_int 4};
@@ -17,7 +18,7 @@
                value_ty={kind=Param "A"};
              };
              source_info={span}
-@@ -594,6 +597,7 @@
+@@ -592,6 +595,7 @@
                };
                target={index=Stdint.Uint32.of_int 4};
                unwind_action=Terminate;
@@ -25,64 +26,61 @@
                value_ty={kind=Param "A"};
              };
              source_info={span}
-@@ -899,6 +903,8 @@
+@@ -897,6 +901,8 @@
              initializes_only_field_from_argument=false;
              calls_mutable_field_with_unit=false;
              calls_resolved_mutable_closure=false;
 +            imported_bodies=[];
 +            imported_callee=Stdint.Uint32.zero;
-             returns_byte_slice_as_str=false;
-             returns_mutable_byte_slice_as_str=false;
              casts_boxed_utf8=false;
-@@ -1147,6 +1153,8 @@
+             delegates_string_range_index=false;
+                         local_collect={from_iter={kind=Bool}; required_bodies=[]; forwarding_error=""}
+@@ -1143,6 +1149,8 @@
              initializes_only_field_from_argument=false;
              calls_mutable_field_with_unit=false;
              calls_resolved_mutable_closure=false;
 +            imported_bodies=[];
 +            imported_callee=Stdint.Uint32.zero;
-             returns_byte_slice_as_str=false;
-             returns_mutable_byte_slice_as_str=false;
              casts_boxed_utf8=false;
-@@ -1375,6 +1383,8 @@
+             delegates_string_range_index=false;
+                         local_collect={from_iter={kind=Bool}; required_bodies=[]; forwarding_error=""}
+@@ -1369,6 +1377,8 @@
              initializes_only_field_from_argument=false;
              calls_mutable_field_with_unit=false;
              calls_resolved_mutable_closure=false;
 +            imported_bodies=[];
 +            imported_callee=Stdint.Uint32.zero;
-             returns_byte_slice_as_str=false;
-             returns_mutable_byte_slice_as_str=false;
              casts_boxed_utf8=false;
-@@ -1548,6 +1558,8 @@
+             delegates_string_range_index=false;
+                         local_collect={from_iter={kind=Bool}; required_bodies=[]; forwarding_error=""}
+@@ -1540,6 +1550,8 @@
              initializes_only_field_from_argument=false;
              calls_mutable_field_with_unit=false;
              calls_resolved_mutable_closure=false;
 +            imported_bodies=[];
 +            imported_callee=Stdint.Uint32.zero;
-             returns_byte_slice_as_str=false;
-             returns_mutable_byte_slice_as_str=false;
              casts_boxed_utf8=false;
---- a/src/rust_frontend/vf_mir/vf_mir.capnp
-+++ b/src/rust_frontend/vf_mir/vf_mir.capnp
-@@ -774,11 +774,13 @@
+             delegates_string_range_index=false;
+                         local_collect={from_iter={kind=Bool}; required_bodies=[]; forwarding_error=""}
+diff -ru tbase/verifast-26.10/src/rust_frontend/vf_mir/vf_mir.capnp tno91/verifast-26.10/src/rust_frontend/vf_mir/vf_mir.capnp
+--- a/src/rust_frontend/vf_mir/vf_mir.capnp	2026-12-14 06:09:25.648626623 +0100
++++ b/src/rust_frontend/vf_mir/vf_mir.capnp	2026-12-14 06:09:46.547942653 +0100
+@@ -774,9 +774,11 @@
          initializesOnlyFieldFromArgument @7: Bool; # Certified from the actual external MIR body.
          callsMutableFieldWithUnit @8: Bool; # Verified shape of FromFn::next.
          callsResolvedMutableClosure @9: Bool; # Rustc resolved the callback to the field's FnMut closure body.
--        returnsByteSliceAsStr @10: Bool; # Certified to be only a wide-pointer conversion.
--        returnsMutableByteSliceAsStr @11: Bool;
--        castsBoxedUtf8 @12: Bool; # Checked round trip through equal-layout owning pointers.
--        delegatesStringRangeIndex @13: Bool; # Checked call of the concrete, forwarding String Index impl.
--        localCollect @14: LocalCollect;
+-        castsBoxedUtf8 @10: Bool; # Checked round trip through equal-layout owning pointers.
+-        delegatesStringRangeIndex @11: Bool; # Checked call of the concrete, forwarding String Index impl.
+-        localCollect @12: LocalCollect;
 +        importedBodies @10: List(ExternalMirBody);
 +        importedCallee @11: UInt32; # 1-based index into the enclosing call's importedBodies. Zero means absent.
-+        returnsByteSliceAsStr @12: Bool; # Certified to be only a wide-pointer conversion.
-+        returnsMutableByteSliceAsStr @13: Bool;
-+        castsBoxedUtf8 @14: Bool; # Checked round trip through equal-layout owning pointers.
-+        delegatesStringRangeIndex @15: Bool; # Checked call of the concrete, forwarding String Index impl.
-+        localCollect @16: LocalCollect;
++        castsBoxedUtf8 @12: Bool; # Checked round trip through equal-layout owning pointers.
++        delegatesStringRangeIndex @13: Bool; # Checked call of the concrete, forwarding String Index impl.
++        localCollect @14: LocalCollect;
      }
  
      # A checked Iterator::collect forwarding call, without importing MIR.
-@@ -788,11 +790,22 @@
+@@ -786,11 +788,22 @@
          forwardingError @2: Text; # Empty on successful validation.
      }
  
@@ -106,18 +104,21 @@
      }
  
      struct AssertData {
---- a/src/rust_frontend/vf_mir_exporter/src/lib.rs
-+++ b/src/rust_frontend/vf_mir_exporter/src/lib.rs
-@@ -185,7 +185,7 @@
+diff -ru tbase/verifast-26.10/src/rust_frontend/vf_mir_exporter/src/lib.rs tno91/verifast-26.10/src/rust_frontend/vf_mir_exporter/src/lib.rs
+--- a/src/rust_frontend/vf_mir_exporter/src/lib.rs	2026-12-14 06:09:25.648906894 +0100
++++ b/src/rust_frontend/vf_mir_exporter/src/lib.rs	2026-12-14 06:09:46.550508571 +0100
+@@ -183,7 +183,9 @@
+                 assert_eq!(preprocessed_contents, contents);
+                 // Refinement uses rustc's mutability, not the verifier's
                  // permission annotation for an owned stack slot.
-                 ghost_ranges.retain(|annot| !matches!(annot.kind,
-                     preprocessor::GhostRangeKind::Mut | preprocessor::GhostRangeKind::ByteSliceView
--                   ));
+-                ghost_ranges.retain(|annot| annot.kind != preprocessor::GhostRangeKind::Mut);
++                ghost_ranges.retain(|annot| !matches!(annot.kind,
++                    preprocessor::GhostRangeKind::Mut
 +                    | preprocessor::GhostRangeKind::VecCollectProof));
              }
              self.source_files.lock().unwrap().push(SourceFile {
                  path: path.into(),
-@@ -638,12 +638,17 @@
+@@ -636,12 +638,17 @@
          Adt,
          Other,
      }
@@ -135,7 +136,7 @@
          checked_string_range_index: Option<rustc_hir::def_id::DefId>,
          local_bodies: Option<&'a [(mir::Body<'tcx>, Span)]>,
      }
-@@ -661,6 +666,7 @@
+@@ -659,6 +666,7 @@
                  mode,
                  annots,
                  mut_annots,
@@ -143,7 +144,7 @@
                  checked_string_range_index: None,
                  local_bodies: None,
              }
-@@ -2619,6 +2625,9 @@
+@@ -2617,6 +2625,9 @@
                      Self::encode_unwind_action(unwind, drop_data_cpn.reborrow().init_unwind_action());
                      let ty = place.ty(&enc_ctx.body().local_decls, tcx).ty;
                      Self::encode_ty(tcx, enc_ctx, ty, drop_data_cpn.reborrow().init_value_ty());
@@ -153,7 +154,7 @@
                  }
                  mir::TerminatorKind::TailCall { .. } => terminator_kind_cpn.set_tail_call(()),
                  mir::TerminatorKind::Assert {
-@@ -3376,6 +3385,214 @@
+@@ -3290,6 +3301,214 @@
              }
          }
  
@@ -368,25 +369,26 @@
          fn encode_fn_call_data(
              tcx: TyCtxt<'tcx>,
              enc_ctx: &mut EncCtx<'tcx, 'a>,
-@@ -3391,7 +3608,7 @@
+@@ -3305,7 +3524,7 @@
              let func_cpn = fn_call_data_cpn.reborrow().init_func();
              let func_span_opt = Self::encode_operand(tcx, enc_ctx, func, func_cpn);
              let annotations: Vec<_> = enc_ctx.annots.extract_if(|annot| {
--                matches!(annot.kind, GhostRangeKind::GenericArgs | GhostRangeKind::ByteSliceView)
-+                matches!(annot.kind, GhostRangeKind::GenericArgs | GhostRangeKind::ByteSliceView | GhostRangeKind::VecCollectProof)
+-                matches!(annot.kind, GhostRangeKind::GenericArgs)
++                matches!(annot.kind, GhostRangeKind::GenericArgs | GhostRangeKind::VecCollectProof)
                      && func_span_opt.is_some_and(|span| span.hi() == annot.span().unwrap().lo())
              }).collect();
              let annotation = match annotations.as_slice() {
-@@ -3401,12 +3618,20 @@
+@@ -3313,8 +3532,22 @@
+                 [annotation] => Some(annotation),
+                 _ => tcx.dcx().span_fatal(*fn_span, "Multiple proof annotations on one call"),
              };
-             let marker = annotation.map(|annotation| annotation.kind);
++            let marker = annotation.map(|annotation| annotation.kind);
              let fn_def = func.ty(enc_ctx.body(), tcx);
--            if matches!(marker, Some(GhostRangeKind::ByteSliceView))
-+            if matches!(marker, Some(GhostRangeKind::ByteSliceView | GhostRangeKind::VecCollectProof))
-                 && !matches!(fn_def.kind(), ty::FnDef(..))
-             {
-                 tcx.dcx().span_fatal(*fn_span, "This proof annotation requires a statically known function");
-             }
++            if matches!(marker, Some(GhostRangeKind::VecCollectProof))
++                && !matches!(fn_def.kind(), ty::FnDef(..))
++            {
++                tcx.dcx().span_fatal(*fn_span, "This proof annotation requires a statically known function");
++            }
              if let ty::FnDef(def_id, substitutions) = *fn_def.kind() {
 +                if let Some(imports) = enc_ctx.imported_callees {
 +                    if let Some(args) = substitutions.no_bound_vars() {
@@ -399,7 +401,7 @@
                  fn_call_data_cpn.set_initializes_only_field_from_argument(
                      args.len() == 1 && target.is_some() && Self::reads_from_fn_constructor(tcx, def_id),
                  );
-@@ -3462,6 +3687,18 @@
+@@ -3360,6 +3593,18 @@
                          }
                      }
                  }
@@ -418,7 +420,7 @@
              }
              // Encoding args
              fn_call_data_cpn.fill_args(args, |arg_cpn, arg| {
-@@ -3487,6 +3724,7 @@
+@@ -3385,6 +3630,7 @@
  
              if let Some(annotation) = annotation.filter(|annotation| {
                  annotation.kind == GhostRangeKind::GenericArgs
@@ -426,20 +428,21 @@
              }) {
                  let annot_opt_cpn = fn_call_data_cpn.reborrow().init_ghost_generic_arg_list();
                  Self::encode_annotation(tcx, annotation, annot_opt_cpn.init_something());
---- a/src/rust_frontend/vf_mir_exporter/src/preprocessor.rs
-+++ b/src/rust_frontend/vf_mir_exporter/src/preprocessor.rs
-@@ -68,6 +68,7 @@
+diff -ru tbase/verifast-26.10/src/rust_frontend/vf_mir_exporter/src/preprocessor.rs tno91/verifast-26.10/src/rust_frontend/vf_mir_exporter/src/preprocessor.rs
+--- a/src/rust_frontend/vf_mir_exporter/src/preprocessor.rs	2026-12-14 06:09:25.627958860 +0100
++++ b/src/rust_frontend/vf_mir_exporter/src/preprocessor.rs	2026-12-14 06:09:46.548591811 +0100
+@@ -67,6 +67,7 @@
+     GenericArgs,
      Mut,
      ClosureContract,
-     ByteSliceView,
 +    VecCollectProof,
  }
  
  #[derive(Debug)]
-@@ -555,6 +556,14 @@
+@@ -552,6 +553,14 @@
+                                         GhostRangeKind::GenericArgs
+                                     } else if ghost_range.contents == "/*@~mut@*/" {
                                              GhostRangeKind::Mut
-                                     } else if ghost_range.contents == "/*@~byte_slice_view@*/" {
-                                         GhostRangeKind::ByteSliceView
 +                                    } else if ghost_range.contents == "/*@~verify_vec_collect@*/"
 +                                        || ghost_range.contents.starts_with("/*@~verify_vec_collect::")
 +                                    {
@@ -451,8 +454,9 @@
                                      } else if ghost_range.contents.strip_prefix("/*@~contract")
                                          .is_some_and(|rest| rest.starts_with(char::is_whitespace))
                                      {
---- a/src/rust_frontend/vf_mir_translator/vf_mir_translator.ml
-+++ b/src/rust_frontend/vf_mir_translator/vf_mir_translator.ml
+diff -ru tbase/verifast-26.10/src/rust_frontend/vf_mir_translator/vf_mir_translator.ml tno91/verifast-26.10/src/rust_frontend/vf_mir_translator/vf_mir_translator.ml
+--- a/src/rust_frontend/vf_mir_translator/vf_mir_translator.ml	2026-12-14 06:09:25.649514201 +0100
++++ b/src/rust_frontend/vf_mir_translator/vf_mir_translator.ml	2026-12-14 06:09:46.550871166 +0100
 @@ -346,6 +346,7 @@
    let checked_local_function_bodies = Hashtbl.create 16
    let verified_stateless_closures = Hashtbl.create 16
@@ -479,7 +483,7 @@
      val unwind_proof : string -> Ast.stmt list
      val call_unwind_proof : Ast.loc -> Ast.stmt list
    end) =
-@@ -2953,7 +2956,8 @@
+@@ -2933,7 +2936,8 @@
          let* dst, dst_is_mutable = translate_place (destination_get fn_call_data_cpn) loc in
          let* direct_targs =
            match direct_target, OptionRd.get (ghost_generic_arg_list_get fn_call_data_cpn) with
@@ -489,7 +493,7 @@
            | Some _, Something ptr ->
                translate_ghost_generic_arg_list (VfMirRd.of_pointer ptr)
            | None, Something _ ->
-@@ -3068,12 +3072,23 @@
+@@ -3048,12 +3052,23 @@
          ghost_generic_arg_list_get fn_call_data_cpn
        in
        let* fn_call_tmp_rval_ctx, fn_call_rexpr =
@@ -519,7 +523,7 @@
        in
        let unwind_stmts, unwind_targets =
          if TranslatorArgs.ignore_unwind_paths then ([], [])
-@@ -3335,7 +3350,13 @@
+@@ -3315,7 +3330,13 @@
              let call name targs =
                Ast.ExprStmt (CallExpr (loc, name, targs, [], [LitPat (AddressOf (loc, place))], Static))
              in
@@ -534,7 +538,7 @@
                let ty = D.decode_ty (value_ty_get drop_data_cpn) in
                let name, args = Args.body_tr_defs_ctx.fn_specializer generic [{kind = Type ty}] in
                let* targs =
-@@ -5439,6 +5460,12 @@
+@@ -5419,6 +5440,12 @@
                [],
                Static )))
  
@@ -547,7 +551,7 @@
    let translate_body (body_tr_defs_ctx : body_tr_defs_ctx) (body_cpn : BodyRd.t)
        =
      let open BodyRd in
-@@ -5500,12 +5527,21 @@
+@@ -5480,12 +5507,21 @@
        let ghost_stmts = ghost_stmts
        let body_imp_loc = imp_loc
        let body_tr_defs_ctx = body_tr_defs_ctx
@@ -569,11 +573,10 @@
      end) in
      let vdis_cpn = var_debug_info_get_list body_cpn in
      (* Since var id translation map is empty var debug info contains the plain Mir ids *)
-@@ -5888,6 +5924,217 @@
-             ({ id = loc; info = env_map } : VF0.debug_info_rust_fe) )
+@@ -5869,6 +5905,217 @@
      | DefKind.AssocFn -> failwith "Todo: MIR Body kind AssocFn"
      | _ -> Error (`TrBodyFatal "Unknown MIR Body kind")
-+
+ 
 +  let read_imported_proof_sections path =
 +    let input = open_in path in
 +    let sections = Fun.protect ~finally:(fun () -> close_in input) @@ fun () ->
@@ -784,10 +787,11 @@
 +        (fn_type, safety_proof), spec, terminates, Some (declarations @ statements, loc), false, []))
 +    in
 +    ListAux.try_map translate entries
- 
++
    let translate_visibility (vis : D.visibility) =
      match vis with
-@@ -8586,6 +8833,7 @@
+     | Public -> Ok Mir.Public
+@@ -8566,6 +8813,7 @@
      Hashtbl.clear checked_local_function_bodies;
      Hashtbl.clear verified_stateless_closures;
      Hashtbl.clear verified_capturing_closures;
@@ -795,11 +799,10 @@
      Hashtbl.clear closure_environment_types;
      let job _ =
        Rocq_writer.rocq_print Args.rocq_writer "From VeriFast Require Export VfMir.\n\n";
-@@ -8836,6 +9084,14 @@
-       Rocq_writer.rocq_print Args.rocq_writer ".\n";
+@@ -8817,6 +9065,14 @@
        let body_sig_opts, body_decls, debug_infos =
          ListAux.split3 bodies_tr_res
-+      in
+       in
 +      let* body_decls =
 +        match Sys.getenv_opt "VF_VEC_COLLECT_PROOF" with
 +        | None -> Ok body_decls
@@ -807,6 +810,7 @@
 +            let* proofs = Rocq_writer.rocq_suppress_output Args.rocq_writer @@ fun () ->
 +              translate_imported_vec_proofs body_tr_defs_ctx path bodies_cpn in
 +            Ok (proofs @ body_decls)
-       in
++      in
        let body_sigs = List.filter_map Fun.id body_sig_opts in
        (* `vfide` relies on the similarity of the order of function declarations
+          over several calls to `verifast` hence we are sorting them since `rustc` does not keep that order the same.
