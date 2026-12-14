@@ -6,7 +6,7 @@ for [Challenge 10](../../../doc/src/challenges/0010-string.md).
 | Tool | API coverage | Input size |
 | --- | --- | --- |
 | VeriFast | `from_utf16le`, `from_utf16le_lossy`, `from_utf16be`, `from_utf16be_lossy`, `remove_matches`, `insert_str`, `split_off`, `replace_range` | All lengths admitted by Rust's allocation and slice invariants |
-| VeriFast | `retain` | All lengths under the fixed implementation argument below. The documented safety precondition remains a review item. |
+| VeriFast | `retain` | All lengths admitted by the same invariants, for the repaired body described below. The repair changes two expressions in `library/alloc/src/string.rs` and is not yet in Rust std. |
 | VeriFast | `pop`, `remove`, `insert`, `drain`, `into_boxed_str`, `leak` | All lengths admitted by the same invariants |
 | Kani | `remove` | Eight fixed cases, an arbitrary scalar surrounded by arbitrary ASCII in a six-byte String, and separate panic checks for indices inside a scalar, at the end, and past the end |
 | Kani | `into_boxed_str` | Up to two arbitrary Unicode scalars and allocation requests up to nine bytes |
@@ -43,35 +43,47 @@ copy. It reuses the forward-copy proof used by `remove_matches`.
 The `into_boxed_str` proof checks the initialized bytes and UTF-8 required
 to transfer the owned byte slice into `Box<str>`.
 
-## `String::retain` requires a review decision
+## `String::retain` source repair
 
-The production implementation is unchanged. In the loop,
-`guard.s.get_unchecked(guard.idx..len)` goes through `Deref`, `String::as_str`,
-and `str::from_utf8_unchecked`. The call constructs a temporary `&str` over
-the full initialized buffer. For example, when `retain` removes `'é'` from
-`"éab"` and keeps `'a'`, moving `'a'` forward leaves the full buffer as
-`[0x61, 0xA9, 0x61, 0x62]` before the guard shortens it. At that point
-`idx` is 3, the retained prefix is `"a"`, and the unread suffix is `"b"`.
-[Original `retain`](../../../library/alloc/src/string.rs)
+The previous proof followed two implicit full-buffer `str` views while the
+compaction loop may temporarily hold a valid retained prefix and valid unread
+suffix separated by stale bytes that are not valid UTF-8 as one slice:
 
-**Language-level validity under the fixed implementation.** The Rust
-Reference treats a `str` value as initialized bytes for validity. The
-checker recognizes the pinned conversion's MIR as a wide-pointer conversion
-with the same data address and length. This grants no UTF-8 borrow. The loop
-owns the initialized allocation and proves the range `idx..len` is a valid
-UTF-8 suffix before decoding it. The write proof checks the destination
-permission and preserves the unread suffix. `SetLenOnDrop` restores the
-valid retained prefix on return and unwind. Ordinary safe `String` and
-`str` boundaries continue to require valid UTF-8.
-[Rust Reference](https://doc.rust-lang.org/reference/behavior-considered-undefined.html#producing-invalid-values)
+* `guard.s.get_unchecked(..)` resolves through `String::Deref`, `as_str`, and
+  `str::from_utf8_unchecked`;
+* `guard.s.as_mut_ptr()` resolves through `String::DerefMut`, `as_mut_str`, and
+  `str::from_utf8_unchecked_mut`.
 
-**Documented safety precondition.** `str::from_utf8_unchecked` requires
-the whole input slice to contain valid UTF-8. The full buffer in the example
-violates that precondition. The wide-pointer argument relies on the pinned
-implementation and its suffix accesses. Reviewers must decide whether to
-accept that argument for the challenge or require a production change that
-constructs the `&str` from the valid suffix before rerunning this proof.
-[Conversion contract](../../../library/core/src/str/converts.rs)
+For example, after removing `'é'` and moving `'a'` in `"éab"`, the allocation
+contains `[0x61, 0xA9, 0x61, 0x62]` before the next iteration. The retained
+prefix `"a"` and unread suffix `"b"` are each valid, but the complete range is
+not. The documented contracts of both unchecked conversions require their
+entire byte slice to be valid UTF-8.
+
+This proof changes the runtime body to construct `&str` only from the proven
+valid unread byte suffix and obtains the destination pointer directly from the
+private `Vec<u8>`. The proof contracts for `as_str`, `as_mut_str`, `Deref`, and
+`DerefMut` now all carry the complete-buffer UTF-8 obligation, so restoring
+either implicit full-buffer route becomes a targeted proof failure rather than
+an implementation-only pointer-view exception. It also replaces the false comment premise
+`del_bytes >= ch.len_utf8()` with the actual bound
+`idx - del_bytes + ch.len_utf8() <= idx + ch.len_utf8() <= len`.
+`SetLenOnDrop` and the existing retained-prefix/unread-suffix invariant remain
+unchanged.
+
+The runner checks this body on x86-64 and s390x, refines it against
+`original/string.rs`, and compares that file with the library source. Two
+mutations keep the contract live: reading the next character through the
+complete buffer (`retain-whole-buffer-precondition`) and writing through
+`String::DerefMut` (`retain-deref-write-f1`) are each rejected at the
+`is_valid_utf8` precondition.
+
+The challenge rules do not permit a local runtime change as the submitted
+baseline. This route becomes eligible only after the repair is incorporated
+into Rust std and synchronized into this repository. The read half matches
+the approach of rust-lang/rust#163624 (merged, then reverted with the
+surrounding rewrite by rust-lang/rust#166011); the write half is not yet
+proposed upstream.
 
 ## Running the checks
 
@@ -176,7 +188,6 @@ The runner uses the release's remaining binaries and specifications.
 | Collection MIR import | A call-site annotation selects the `collect` expression. The importer checks the compiler bodies against the numbered ghost annotations. Each retained call uses the index of its exact instantiated body. [Vec collection dispatch](#vec-collection-dispatch) |
 | Collection loop and storage | Retains the checked addition and its carry bit. The addition cannot wrap on the continuing path once the next slot has been reserved. The two-element tuple owns both fields. A compiler-confirmed trivial drop ends the slot's initialization while leaving its storage. |
 | Debug `size_hint` check | Checks the actual `size_hint` implementation and the `None` path of `Option::is_none_or`. It imports the debug callback's capture layout. Its executable body is unavailable to the proof, so reaching the callback would fail verification. |
-| `retain` pointer views | A call-site annotation selects the compiled conversions reached by `String::as_str` and `String::as_mut_str`. The exporter accepts a same-lifetime wide-pointer transmute, a checked forwarding call, or the mutable reborrow through a raw pointer of identical layout. The verifier copies the data pointer and length without granting a UTF-8 borrow. The separate safety proofs grant such a borrow only from a valid `String`. [Isolated proof adapter](../../tools/patches/verifast-26.10/91-byte-slice-view.patch) |
 | Predicate argument | The ownership assertion for a one-element tuple is derived from the ownership assertion for its sole field. The generic `FnMut` call requires ownership of the closure and the Unicode scalar argument. |
 | Cleanup dispatch | Exports the actual MIR drop-place type and applies an explicit specialization only when its type pattern matches. The solver's `ignore_unwind_paths()` value reflects the configured mode so the RustBelt obligations can check normal and unwind outcomes. |
 | MIR drop outcomes and stack slots | The checked result of an in-place destructor follows the compiler's corresponding normal or unwind edge. Stack finalization consumes the remaining storage. Rust inference bindings and their type IDs follow the solver's scope stack, so leaving a symbolic path restores both together. |
@@ -227,7 +238,6 @@ changes. The second group contains proof adapters for this repository.
 | Local adapter | Review disposition |
 | --- | --- |
 | [90 String index contract bridge](../../tools/patches/verifast-26.10/90-string-index-contract-bridge.patch) | Uses the compiler diagnostic identity for `String::as_str` and the checked forwarding body. Upstream submission needs a general way to attach that verified relationship to a resolved call. |
-| [91 Byte-slice view](../../tools/patches/verifast-26.10/91-byte-slice-view.patch) | Isolates the explicit pointer-view exception pending the `retain` review decision. |
 | [92 Default Vec collection MIR import](../../tools/patches/verifast-26.10/92-default-vec-collect-mir-import.patch) | The marked call and its enclosing module select the proof. A proof file is required and generated names occupy an internal namespace. The specialization check and numbered MIR annotations remain local pending the generic Vec theorem. |
 
 For an offline build, provide the pinned source tarball through
@@ -339,7 +349,8 @@ are a mutable reference and two `usize` values, all with trivial drop glue.
 ## Review checks
 
 The production prefix in `library/alloc/src/string.rs` matches the upstream
-snapshot. The only source addition is its trailing Kani `verify` module.
+snapshot except for the two `String::retain` expressions described above.
+The only other source addition is its trailing Kani `verify` module.
 The proofs use inductive resource invariants and follow unwind edges. No
 Kani contract, stub, assumption or explicit unwind bound is needed for the
 six supplementary harnesses. Their 14 reachability covers include the
@@ -358,3 +369,22 @@ A temporary Kani `from_utf16le` trial with symbolic input length hit pointer
 offset and loop unwinding checks. With input limited to two bytes, the
 contract proof timed out and the `stub_verified` caller failed to recover the
 UTF-8 assertion for the returned heap value.
+
+## Attribution
+
+The fifteen-method proof, its specifications, the proof sysroot patches, the
+VeriFast patch set and the Kani harnesses are the work of
+[#725](https://github.com/model-checking/verify-rust-std/pull/725) (v3risec).
+This revision builds on that work and changes the following:
+
+- the `String::retain` source repair above, with its proof and the
+  documented UTF-8 precondition on `as_str`, `as_mut_str`, `Deref` and
+  `DerefMut`;
+- the narrowed `<[u8]>::get_unchecked::<Range<usize>>` contract for a
+  nonempty suffix (`start < end == len`);
+- removal of the byte-slice view adapter (former tool patch 91), which this
+  proof does not use; patch 92 is the same importer rebased without it;
+- the two `retain` mutations and the pinned-source checks in the runner.
+
+The whole-buffer read was first reported in rust-lang/rust#163624
+(Talha-Dmr).
