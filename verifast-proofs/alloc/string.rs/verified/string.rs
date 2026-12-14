@@ -1899,11 +1899,12 @@ impl String {
     pub const fn as_str(&self) -> &str
     /*@
     req [?f](*self).vec |-> ?v &*& [?fv]std::vec::Vec_minus_elems(v, ?cap, ?len, ?buf) &*&
-        [?fb]buf[..len] |-> ?bytes;
+        [?fb]buf[..len] |-> ?bytes &*& is_valid_utf8(bytes) == true;
     @*/
     /*@
     ens [f](*self).vec |-> v &*& [fv]std::vec::Vec_minus_elems(v, cap, len, buf) &*&
-        [fb]buf[..len] |-> bytes &*& result as *u8 == buf &*& result.len() == len;
+        [fb]buf[..len] |-> bytes &*& is_valid_utf8(bytes) == true &*&
+        result as *u8 == buf &*& result.len() == len;
     @*/
     //@ on_unwind_ens false;
     /*@
@@ -1937,7 +1938,7 @@ impl String {
         // at construction.
         //@ let vec_ref = precreate_ref(&(*self).vec);
         //@ std::vec::init_ref_Vec(vec_ref);
-        let r = unsafe { str::from_utf8_unchecked/*@~byte_slice_view@*/(self.vec.as_slice()) };
+        let r = unsafe { str::from_utf8_unchecked(self.vec.as_slice()) };
         //@ std::vec::end_ref_Vec(vec_ref);
         r
     }
@@ -1961,11 +1962,13 @@ impl String {
     #[rustc_const_stable(feature = "const_vec_string_slice", since = "1.87.0")]
     pub const fn as_mut_str(&mut self) -> &mut str
     /*@
-    req (*self).vec |-> ?v &*& std::vec::Vec_minus_elems(v, ?cap, ?len, ?buf) &*& buf[..len] |-> ?bytes;
+    req (*self).vec |-> ?v &*& std::vec::Vec_minus_elems(v, ?cap, ?len, ?buf) &*&
+        buf[..len] |-> ?bytes &*& is_valid_utf8(bytes) == true;
     @*/
     /*@
     ens (*self).vec |-> v &*& std::vec::Vec_minus_elems(v, cap, len, buf) &*&
-        buf[..len] |-> bytes &*& result as *u8 == buf &*& result.len() == len;
+        buf[..len] |-> bytes &*& is_valid_utf8(bytes) == true &*&
+        result as *u8 == buf &*& result.len() == len;
     @*/
     //@ on_unwind_ens false;
     /*@
@@ -1987,7 +1990,7 @@ impl String {
     {
         // SAFETY: String contents are stipulated to be valid UTF-8, invalid contents are an error
         // at construction.
-        unsafe { str::from_utf8_unchecked_mut/*@~byte_slice_view@*/(self.vec.as_mut_slice()) }
+        unsafe { str::from_utf8_unchecked_mut(self.vec.as_mut_slice()) }
     }
 
     /// Appends a given string slice onto the end of this `String`.
@@ -3081,28 +3084,28 @@ impl String {
                 is_valid_utf8(take(idx - del, cur_bs)) == true &*&
                 is_valid_utf8(drop(idx, cur_bs)) == true;
             @*/
-            //@ let gs_ref = precreate_ref(guard.s);
-            //@ init_ref_String_raw(gs_ref);
+            //@ let vec_ref = precreate_ref(&(*guard.s).vec);
+            //@ std::vec::init_ref_Vec(vec_ref);
             let ch =
-                // SAFETY: `guard.idx` is positive-or-zero and less that len so the `get_unchecked`
-                // is in bound. `self` is valid UTF-8 like string and the returned slice starts at
-                // a unicode code point so the `Chars` always return one character.
-                unsafe { retain_next_char__VeriFast_wrapper(guard.s, guard.idx, len) };
-            //@ end_ref_String_raw(gs_ref);
+                // SAFETY: `guard.idx < len`, and the proof invariant establishes that the unread
+                // suffix `guard.idx..len` is valid UTF-8. The wrapper constructs a `str` from that
+                // suffix only; it does not expose the whole temporarily compacted buffer as `str`.
+                unsafe { retain_next_char__VeriFast_wrapper(&*guard.s.vec.as_slice(), guard.idx, len) };
+            //@ std::vec::end_ref_Vec(vec_ref);
             let ch_len = ch.len_utf8();
             //@ drop_twice(idx, ch_len, cur_bs);
             if !retain_call_predicate__VeriFast_wrapper(&mut f, ch) {
                 guard.del_bytes += ch_len;
             } else if guard.del_bytes > 0 {
-                // SAFETY: `guard.idx` is in bound and `guard.del_bytes` represent the number of
-                // bytes that are erased from the string so the resulting `guard.idx -
-                // guard.del_bytes` always represent a valid unicode code point.
-                //
-                // `guard.del_bytes` >= `ch.len_utf8()`, so taking a slice with `ch.len_utf8()` len
-                // is safe.
+                // SAFETY: `guard.del_bytes <= guard.idx`, so the destination starts in the
+                // allocation. The current character ends at or before `len`, hence
+                // `(guard.idx - guard.del_bytes) + ch.len_utf8() <= len`. The character was decoded
+                // before this write; any overlap with its old encoding is therefore harmless.
                 //@ let dst_off = idx - del;
+                //@ std::vec::Vec_unseparate_elems(v0);
+                //@ let spare_buf = std::vec::Vec_separate_spare(v0);
                 unsafe {
-                    retain_write_char__VeriFast_wrapper(ch, guard.s.as_mut_ptr(), guard.idx, guard.del_bytes);
+                    retain_write_char__VeriFast_wrapper(ch, guard.s.vec.as_mut_ptr(), guard.idx, guard.del_bytes);
                 }
                 //@ let pref = take(dst_off, cur_bs);
                 //@ let written = char_utf8(ch);
@@ -3113,6 +3116,9 @@ impl String {
                 //@ append_utf8(pref, written);
                 //@ drop_append_ge(idx + ch_len, append(pref, written), tail);
                 //@ drop_twice(dst_off + ch_len, (idx + ch_len) - (dst_off + ch_len), cur_bs);
+                //@ std::vec::Vec_unseparate_spare(v0);
+                //@ let buf_again = std::vec::Vec_separate_elems(v0);
+                //@ assert buf_again == buf;
             }
 
             /*@
@@ -4947,11 +4953,12 @@ impl ops::Deref for String {
     fn deref(&self) -> &str
     /*@
     req [?f](*self).vec |-> ?v &*& [?fv]std::vec::Vec_minus_elems(v, ?cap, ?len, ?buf) &*&
-        [?fb]buf[..len] |-> ?bytes;
+        [?fb]buf[..len] |-> ?bytes &*& is_valid_utf8(bytes) == true;
     @*/
     /*@
     ens [f](*self).vec |-> v &*& [fv]std::vec::Vec_minus_elems(v, cap, len, buf) &*&
-        [fb]buf[..len] |-> bytes &*& result as *u8 == buf &*& result.len() == len;
+        [fb]buf[..len] |-> bytes &*& is_valid_utf8(bytes) == true &*&
+        result as *u8 == buf &*& result.len() == len;
     @*/
     //@ on_unwind_ens false;
     /*@
@@ -4993,11 +5000,13 @@ impl ops::DerefMut for String {
     #[inline]
     fn deref_mut(&mut self) -> &mut str
     /*@
-    req (*self).vec |-> ?v &*& std::vec::Vec_minus_elems(v, ?cap, ?len, ?buf) &*& buf[..len] |-> ?bytes;
+    req (*self).vec |-> ?v &*& std::vec::Vec_minus_elems(v, ?cap, ?len, ?buf) &*&
+        buf[..len] |-> ?bytes &*& is_valid_utf8(bytes) == true;
     @*/
     /*@
     ens (*self).vec |-> v &*& std::vec::Vec_minus_elems(v, cap, len, buf) &*&
-        buf[..len] |-> bytes &*& result as *u8 == buf &*& result.len() == len;
+        buf[..len] |-> bytes &*& is_valid_utf8(bytes) == true &*&
+        result as *u8 == buf &*& result.len() == len;
     @*/
     //@ on_unwind_ens false;
     /*@
@@ -6011,13 +6020,13 @@ safety_proof {
     s.vec
 }
 
-unsafe fn retain_next_char__VeriFast_wrapper(s: &str, idx: usize, len: usize) -> char
+unsafe fn retain_next_char__VeriFast_wrapper(bytes: &[u8], idx: usize, len: usize) -> char
 /*@
-req [?f](s as *u8)[..s.len()] |-> ?bs &*& idx < len &*& len == s.len() &*&
+req [?fb](bytes as *u8)[..len] |-> ?bs &*& bytes.len() == len &*& idx < len &*&
     is_valid_utf8(drop(idx, bs)) == true;
 @*/
 /*@
-ens [f](s as *u8)[..s.len()] |-> bs &*& is_unicode_scalar_value(result) == true &*&
+ens [fb](bytes as *u8)[..len] |-> bs &*& is_unicode_scalar_value(result) == true &*&
     idx + char_len_utf8(result) <= len &*&
     char_utf8(result) == take(char_len_utf8(result), drop(idx, bs)) &*&
     is_valid_utf8(char_utf8(result)) == true &*&
@@ -6025,12 +6034,18 @@ ens [f](s as *u8)[..s.len()] |-> bs &*& is_unicode_scalar_value(result) == true 
 @*/
 //@ on_unwind_ens false;
 {
+    //@ let buf = bytes as *u8;
     //@ is_char_boundary_from_valid_suffix(bs, idx);
     //@ length_drop(idx, bs);
     //@ utf8_first_scalar(drop(idx, bs));
-    let ch = unsafe { s.get_unchecked(idx..len).chars().next().unwrap_unchecked() };
-    //@ open [f]array(s as *u8 + len, 0, _);
-    //@ array_join(s as *u8);
+    let ch = unsafe {
+        str::from_utf8_unchecked(bytes.get_unchecked(idx..len))
+            .chars()
+            .next()
+            .unwrap_unchecked()
+    };
+    //@ array_join(buf + idx);
+    //@ array_join(buf);
     //@ drop_twice(idx, char_len_utf8(ch), bs);
     ch
 }
