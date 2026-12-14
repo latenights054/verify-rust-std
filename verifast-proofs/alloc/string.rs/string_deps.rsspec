@@ -49,6 +49,23 @@ mod slice {
     //@ on_unwind_ens false;
 
     impl<T> [T] {
+        // Range indexing of a byte slice, restricted to a nonempty suffix (`start < end == len`).
+        // Same shape as the release contract of `str::get_unchecked`; it makes no UTF-8 claim.
+        unsafe fn get_unchecked<I, 'a>(self: &'a [T], i: I) -> &'a [T];
+        /*@
+        req [?f](self as *T)[..self.len()] |-> ?elems &*&
+            typeid(T) == typeid(u8) &*& typeid(I) == typeid(std::ops::Range<usize>) &*&
+            std::str::str_slice_index_range::<I>(i) == pair(?start, ?end) &*&
+            start < end &*& end == self.len();
+        @*/
+        /*@
+        ens [f](self as *T)[..start] |-> take(start, elems) &*&
+            [f](result as *T)[..result.len()] |-> take(end - start, drop(start, elems)) &*&
+            [f]((self as *T) + end)[..self.len() - end] |-> drop(end, elems) &*&
+            result as *T == (self as *T) + start &*& result.len() == end - start;
+        @*/
+        //@ on_unwind_ens false;
+
 
         fn as_chunks<N, 'a>(self: &'a [T]) -> (&'a [[T; N]], &'a [T]);
         /*@
