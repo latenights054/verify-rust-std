@@ -1,0 +1,11 @@
+--- a/string.rs
++++ b/string.rs
+@@ -6023,7 +6023,7 @@
+ unsafe fn retain_next_char__VeriFast_wrapper(bytes: &[u8], idx: usize, len: usize) -> char
+ /*@
+ req [?fb](bytes as *u8)[..len] |-> ?bs &*& bytes.len() == len &*& idx < len &*&
+-    is_valid_utf8(drop(idx, bs)) == true;
++    is_valid_utf8(bs) == true;
+ @*/
+ /*@
+ ens [fb](bytes as *u8)[..len] |-> bs &*& is_unicode_scalar_value(result) == true &*&
